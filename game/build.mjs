@@ -2,7 +2,7 @@ import {readFile,writeFile} from 'node:fs/promises'
 import {read,atlas,book,sheets} from './content.mjs'
 
 const textures={}
-const ids=new Set(['hunter-south','mechanic-south','soldier-south','mosquito','wild-buggy','r-wolf','mesa','ash','grove'])
+const ids=new Set(['hunter-south','mechanic-south','soldier-south','mosquito','wild-buggy','r-wolf','mesa','ash','grove','ruby'])
 for(const ch of book){
   for(const p of [...Object.values(ch.sites),...ch.extras,...ch.steps]){
     for(const key of [p.actor,p.art,p.car,p.enemy?.[0]])if(key)ids.add(key)

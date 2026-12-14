@@ -22,3 +22,14 @@ TOP ROW left to right: 1) Pip, a very short young schoolgirl with chestnut pigta
 BOTTOM ROW left to right: 1) Nell the silent film piano player, adult woman, black 1920s bob hairstyle, ochre headband, forest green calf length dress, carrying a round film reel canister with three circular holes. 2) A weathered older woman survivor with short silver curls and purple kerchief, sky blue shawl, patched skirt, her hands clasping cream folded bedlinen. 3) An older village water caretaker with greying handlebar mustache, rolled blue work shirt sleeves, tweed peaked cap, narrow dark red necktie, rust work trousers, carrying an old enamel teapot. 4) His grown son, a cheerful young adult mill worker with freckles, faded brown dungarees, little brass button details, sea green cap with a little stitched pale blue fish emblem and work boots.
 Exactly these eight full-body individual sprites, truly transparent behind and between them. No background, no floor, no gradient, no lettering, no numbers, no text, no labels, no color swatches, no contact shadows, no detached props.
 ```
+
+## keepsakes
+
+[Selected PNG](keepsakes.png)
+
+```text
+Make an original 4:3 landscape RGBA transparent pixel art inventory sheet for an HD-2D postapocalyptic mail-and-freight RPG. EXACTLY 12 individual item icons, 4 columns and 3 rows. All props are fully separate and isolated. Transparent background. The chunky shape of each item is readable as a tiny UI sprite in a traveler's satchel. 32px logical pixel art, clear deep brown outlines, luminous honey-gold highlights from upper left, rich teal shadows, quiet industrial retro style. Three-quarter views, objects occupy only 65 percent of each cell. No glow around items. No words, letters, numbers, people, boxes or frames. Evenly spaced. No detached objects around any icon.
+TOP ROW: small brown sack of yellow seed potatoes, then a single round red ruby lens in a brass rim, then one child’s folded paper map with a blue river and a tiny green hill but no text, then a shiny old brass bell with a little dark red ribbon.
+MIDDLE ROW: one small sky blue hair comb, then one metal round motion-picture film reel with film wound around it and five holes, then one CLOSED royal blue paper envelope with a crimson wax seal in the middle, then a tan pocket diary with an emerald bird emblem on the leather cover.
+BOTTOM ROW: two transparent cobalt-blue rectangular panes of glass bound together by a rope, then a stout worn mechanical brass WATER METER with a short round copper pipe and a teal and white dial, then a single miniature ornate lion's paw bathtub foot cast in brass like a furniture leg, then one tiny cream paper ticket with a little picture of THREE noodle bowls with steam on it. No writing anywhere. All twelve complete objects in these precise positions. Clear transparent space separating the objects and outside their silhouettes. No shadows under objects, no background texture, no vignette.
+```

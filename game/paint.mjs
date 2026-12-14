@@ -124,6 +124,17 @@ export function painter(canvas,game,atlas,images,translate) {
     dot(game.target(),'#ffc046',4)
     if(s.park)dot(s.park,'#b293ee',3)
     dot(s,'#50efea',2.5)
+    const keepsakes=[['potatoes'],['ruby'],['mapPaper','hillMap'],['bell'],['comb','posted'],
+      ['reel','cinema'],['sealed','letterFound'],['diary'],['panes','glassFound'],['meter','meterFound'],['paw','feetFound'],['bowls']]
+    keepsakes.forEach(([id,key=id],i)=>{
+      const x=31+i*38
+      box(ctx,x-12,332,25,25,'#1d343c')
+      if(s.flags[key]){
+        const frame=atlas[id].frame
+        const h=Math.min(21,23*frame.h/frame.w)
+        sprite(ctx,id,x+(atlas[id].anchor.x-frame.w/2)*h/frame.h,345+h/2,h)
+      }
+    })
   }
   function field(now) {
     const key=s.chapter+'-'+s.step
@@ -180,6 +191,9 @@ export function painter(canvas,game,atlas,images,translate) {
     const rim=ctx.createRadialGradient(W/2,H*.5,H*.32,W/2,H*.5,W*.64)
     rim.addColorStop(0,'#0a142200');rim.addColorStop(1,'#070d22a8');ctx.fillStyle=rim;ctx.fillRect(0,0,W,H)
     if(ui.round)return battle(now)
+    if(ui.mode==='talk' && game.step().prop) {
+      sprite(ctx,game.step().prop,524,212,68)
+    }
     if(ui.mode==='field' && (Math.abs(tx(story.x)-W/2)>W/2-15||ty(story.y)<25||ty(story.y)>H-20)){
       const angle=Math.atan2(story.y-s.y,story.x-s.x)
       const d=Math.min((W/2-22)/Math.abs(Math.cos(angle)),(H/2-31)/Math.abs(Math.sin(angle)))

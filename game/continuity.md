@@ -17,3 +17,7 @@ The rental goes back before the buggy joins the convoy. Jo posts the wages befor
 ## 04 · Morina’s Letter
 
 The service lift earns Morina’s trust before the rescue. The tower disappears and its crossing becomes traversable in the same update. Six copies leave no name for the mother. Nana’s report does not identify the woman at the falls. The pencil stays at the ferry with the final copy, separate from Wolf’s future sealed letter.
+
+## 05 · The Last Show in Eden
+
+The opening beach picture returns in the train. Jo promises Nell a letter. Hearing the brass bell can identify Gomez but proves nothing about the woman holding the film. Wolf names Nina and mentions a letter. He hands over the vehicle before anyone retrieves the envelope. The mementos on the field map record past events independently of present cargo.

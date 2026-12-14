@@ -9,6 +9,11 @@
       "file": "roadfolk.png",
       "width": 1536,
       "height": 1024
+    },
+    "keepsakes": {
+      "file": "keepsakes.png",
+      "width": 1448,
+      "height": 1086
     }
   },
   "frames": {
@@ -270,6 +275,162 @@
       "anchor": {
         "x": 142,
         "y": 503
+      }
+    },
+    "potatoes": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 52,
+        "y": 69,
+        "w": 274,
+        "h": 279
+      },
+      "anchor": {
+        "x": 127,
+        "y": 275
+      }
+    },
+    "ruby": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 418,
+        "y": 90,
+        "w": 241,
+        "h": 245
+      },
+      "anchor": {
+        "x": 111,
+        "y": 241
+      }
+    },
+    "mapPaper": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 715,
+        "y": 87,
+        "w": 332,
+        "h": 246
+      },
+      "anchor": {
+        "x": 161,
+        "y": 242
+      }
+    },
+    "bell": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 1104,
+        "y": 54,
+        "w": 308,
+        "h": 285
+      },
+      "anchor": {
+        "x": 144,
+        "y": 281
+      }
+    },
+    "comb": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 41,
+        "y": 427,
+        "w": 302,
+        "h": 243
+      },
+      "anchor": {
+        "x": 68,
+        "y": 239
+      }
+    },
+    "reel": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 386,
+        "y": 392,
+        "w": 309,
+        "h": 291
+      },
+      "anchor": {
+        "x": 145,
+        "y": 287
+      }
+    },
+    "sealed": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 723,
+        "y": 423,
+        "w": 331,
+        "h": 242
+      },
+      "anchor": {
+        "x": 214,
+        "y": 238
+      }
+    },
+    "diary": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 1102,
+        "y": 392,
+        "w": 308,
+        "h": 298
+      },
+      "anchor": {
+        "x": 164,
+        "y": 294
+      }
+    },
+    "panes": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 36,
+        "y": 743,
+        "w": 303,
+        "h": 296
+      },
+      "anchor": {
+        "x": 76,
+        "y": 292
+      }
+    },
+    "meter": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 366,
+        "y": 738,
+        "w": 355,
+        "h": 274
+      },
+      "anchor": {
+        "x": 164,
+        "y": 270
+      }
+    },
+    "paw": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 768,
+        "y": 733,
+        "w": 250,
+        "h": 284
+      },
+      "anchor": {
+        "x": 75,
+        "y": 280
+      }
+    },
+    "bowls": {
+      "sheet": "keepsakes",
+      "frame": {
+        "x": 1080,
+        "y": 766,
+        "w": 341,
+        "h": 237
+      },
+      "anchor": {
+        "x": 84,
+        "y": 233
       }
     }
   }
