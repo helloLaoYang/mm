@@ -41,3 +41,7 @@ All four terminal flags are independent. Any order opens the lift, and the seven
 ## 10 · Monday
 
 The mail woman can reach the quarry. The quarry reaches Audrey and the hotel. The tap runs for thirty hours. The village then debates how to maintain it. The trial rota lasts eight weeks while the crew stays six. A paid freight choice changes supplies or gold. The buggy remains underground and the red vehicle is recovered separately. The honey and missing feet set up the last trip.
+
+## 11 · The Way Back
+
+A pencil reply is a lead, not proof of reunion. The school receipt explains the statue and the bend resolves Pip’s question. Kit keeps the old meter while the Hunter carries glass and four brass feet. One more paid delivery loops back to the garage without ending the story. Retirement needs a direct answer. The Hunter adds the third bowl only after accepting the passenger card. The last line about the following morning is an epilogue written for the game.

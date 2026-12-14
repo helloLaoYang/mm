@@ -17,7 +17,7 @@ title:'Best of Three|三局两胜',region:'Audrey · Port Slum|奥黛丽 · 海�
     }
     box(c,26*t,8*t,11,18,'#692d2a');box(c,26*t,8*t,10,13,'#ca4b30');box(c,26*t+2,8*t+3,6,2,'#231f20')
   },
-  extras:[encounter('bee',22,25,'patrol-bee',35,8),cache('bell',43,5,'A scratched postcard. A girl has drawn gulls on the back.|一张刮花的明信片，背面画着几只海鸥。')],
+  extras:[encounter('bee',22,25,'patrol-bee',35,8),cache('bell',39,5,'A scratched postcard. A girl has drawn gulls on the back.|一张刮花的明信片，背面画着几只海鸥。')],
   steps:[
     {at:'depot',needs:['recovered'],goal:'Exchange the rental at the factory|在海岸工厂还掉租车',
       talk:[['garage-assistant','Rental returned. You hauled the buggy out yourselves, so keep it.|租车收到了。越野车是你们自己拖出来的，归你们。'],

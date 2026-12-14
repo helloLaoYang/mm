@@ -49,7 +49,7 @@ export function newRun() {
 export function restore(raw,book) {
   try {
     const s=JSON.parse(raw), c=book[s.chapter]
-    if(s.version===1 && c?.steps[s.step] && Number.isInteger(s.x) && Number.isInteger(s.y) &&
+    if(s.version===1 && c?.steps[s.step] && (s.side===undefined||c.detour?.[s.side]) && Number.isInteger(s.x) && Number.isInteger(s.y) &&
       s.x>=0 && s.y>=0 && s.x<columns && s.y<rows &&
       Array.isArray(s.hp) && s.hp.length>=1 && s.hp.length<=3 && s.hp.every(Number.isFinite) &&
       s.flags && Array.isArray(s.cleared) && Array.isArray(s.journal) &&
@@ -69,7 +69,7 @@ export function journey(book, saved, save=()=>{}) {
   const ui={mode:'field',cursor:0,note:'',pages:[],round:null,trail:[],delta:0}
   let grid
   const chapter=()=>book[s.chapter]
-  const step=()=>chapter().steps[s.step]
+  const step=()=>s.side===undefined?chapter().steps[s.step]:chapter().detour[s.side]
   const remaining=()=>step().collect?.filter(id=>!s.flags[id]) || []
   const target=()=>chapter().sites[remaining()[0]||step().at]
   const ground=(x,y)=>grid[y]?.[x] || 'wall'
@@ -126,7 +126,10 @@ export function journey(book, saved, save=()=>{}) {
   function conclude(stop,answer){
     apply(answer)
     apply(stop)
-    if(s.step+1<chapter().steps.length){
+    if(s.side!==undefined){
+      if(++s.side===chapter().detour.length)delete s.side
+      screen('field')
+    } else if(s.step+1<chapter().steps.length){
       s.step++
       screen('field')
     } else if(s.chapter+1<book.length){
@@ -139,6 +142,10 @@ export function journey(book, saved, save=()=>{}) {
     save(s)
   }
   function playStop(stop,answer) {
+    if(answer?.job){
+      s.side=0;screen('field');save(s)
+      return
+    }
     if (answer?.retry) return dialogue([['',answer.retry]],()=>screen('choice'))
     if(answer?.explore){
       screen('field')
@@ -291,7 +298,7 @@ export function journey(book, saved, save=()=>{}) {
       return
     }
     if(mode==='map'){
-      if(['back','menu','map','ok'].includes(key))screen('field')
+      if(['back','menu','map','ok'].includes(key))screen(s.finished?'ending':'field')
       return
     }
     if(mode==='talk'){
@@ -312,6 +319,7 @@ export function journey(book, saved, save=()=>{}) {
     }
     if(mode==='chapter'&&key==='ok')return advance()
     if(mode==='ending'){
+      if(key==='map')screen('map')
       if(key==='menu'||key==='ok')screen('restart')
       return
     }

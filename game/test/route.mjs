@@ -76,10 +76,11 @@ export function finish(g){
 }
 export function checkChapter(n){
   const c=book[n-1]
+  const stops=[...c.steps,...c.detour||[]]
   const two=value=>assert(typeof value==='string'&&value.split('|').length===2&&value.split('|').every(v=>v.trim()),value)
   const art=id=>assert(!id||atlas[id]||roles.includes(id)||id==='crate','Missing sprite '+id)
   for(const label of [c.title,c.region,c.coda])two(label)
-  for(const p of [...Object.values(c.sites),...c.extras,...c.steps,...c.steps.flatMap(s=>s.options||[])]){
+  for(const p of [...Object.values(c.sites),...c.extras,...stops,...stops.flatMap(s=>s.options||[])]){
     for(const k of ['art','actor','car'])art(p[k])
     if(p.at)assert(c.sites[p.at])
     if(p.enemy)art(p.enemy[0])
