@@ -51,6 +51,7 @@ export function frontDesk(book,restore,journey,storage,language){
   }
   function endMovie(){if(replay)show('title',titleRows().length-1);else launch(null)}
   function tick(delta){
+    if(state.mode==='play')return game.tick(delta)
     if(state.mode!=='opening')return
     state.elapsed+=delta
     if(state.elapsed>=prologue.length*shotLength)endMovie()

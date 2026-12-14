@@ -1,21 +1,27 @@
 import {place,cache,encounter} from '../story.mjs'
 import {zones} from '../rado.mjs'
 export default {
-  sheet:'basin',zones,opening:['town',20,23],
+  sheet:'relief',zones,opening:['town',20,23],
   homecoming:{title:'The morning shift|早班',coda:'The key was warm from my pocket. I was five minutes early. Dad had already put the kettle on.|钥匙在口袋里捂得温热。我早到了五分钟。父亲已经烧上了水。'},
   title:'Four Days’ Pay|四天工钱',region:'Rado · Southern basin|拉多镇 · 南部盆地',start:[22,15],
   mood:'sun',ground:'grass',
-  patches:[['trees',3,2,8,5],['trees',46,13,2,8],['rock',0,14,2,7],['water',47,31,6,3],
-    ['rock',24,25,9,1],['rock',10,26,4,1],['rock',39,24,5,1]],
+  wild:[['wandering-can',15,4],['patrol-bee',19,5],['cannon-hopper',24,6]],
+  patches:[['trees',3,2,8,5],['trees',46,13,2,8],['water',47,31,6,3]],
+  solid:[[0,0,6,4],[0,5,3,6],[0,8,1,10],[0,13,2,14],[0,17,1,18],[0,23,1,24],
+    [46,4,47,8],[45,9,47,12],[46,13,47,18],[44,19,47,21],[46,27,47,28],[44,29,47,29],
+    [21,5,25,6],[20,6,26,6],[21,7,22,7],[24,7,25,7],
+    [4,25,7,25],[8,25,15,26],[16,24,22,26],[23,23,29,25],[23,26,25,26],
+    [28,26,35,26],[30,24,39,25],[33,23,37,23],[40,24,41,24]],
   sites:{
-    rado:{...place(22,14,'garage',null,'Rado|拉多镇'),to:'town',at:[20,28]},
-    mouth:{...place(26,26,'cave',null,'South Cave|南洞'),to:'cave',at:[10,8]},
+    rado:{...place(22,14,'garage',null,'Rado|拉多镇'),to:'town',at:[20,28],span:[21,23]},
+    mouth:{...place(27,26,null,null,'South Cave|南洞'),to:'cave',at:[10,8],span:[26,27]},
     gate:place(17,4,'gate','checkpoint-guard','North Checkpoint|北关卡','Bring a vehicle. The next water stop is a long way off.|下一站水源很远。开车再来吧。'),
-    north:place(23,7,'cave',null,'North Cave|北洞','Two sets of footprints. The bounty office might know more.|两串脚印。猎人事务所应该知道些什么。')
+    north:{...place(23,7,null,null,'North sinkhole|北洞 · 落穴','Two sets of prints break off at the lip. Pebbles fall for a long time before they hit water.|两串脚印断在坑沿。过了好一会儿，才听见碎石落水的声音。'),landmark:true}
   },
   extras:[cache('tools',10,20,'An old lunch tin. Sis packed an extra bun.|旧饭盒里，姐姐多塞了一个肉包。'),
     cache('post',33,7,'A faded stamp reads “Eden Picture House”.|褪色的邮戳上写着「伊甸放映室」。'),
-    encounter('can',34,20,'wandering-can',18,5),encounter('hopper',13,8,'cannon-hopper',26,7)],
+    {...encounter('can',34,20,'wandering-can',18,5),actor:'crate',name:'Rattling box|吱嘎作响的箱子'},
+    {...encounter('hopper',13,8,'cannon-hopper',26,7),actor:'crate',name:'Bent crate|变了形的货箱'}],
   steps:[
     {at:'home',zone:'dock',goal:'Collect your pay from Dad|找父亲结清工钱',
       talk:[['father','You remembered something?|想起来忘了什么？'],

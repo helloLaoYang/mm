@@ -1,13 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {begin,checkChapter,step,reach,choose,fight} from './route.mjs'
+import {begin,checkChapter,step,reach,choose,fight,settle} from './route.mjs'
 
 test('03 · the convoy, editable orders, the rematch and the buyer',()=>{
   checkChapter(3)
   const g=begin(3,['recovered'],2,'mosquito')
   step(g);reach(g);choose(g,1)
   const hp=g.ui.round.hp
-  g.act('ok');g.act('back')
+  settle(g);g.act('ok');assert.equal(g.ui.round.orders.length,1);g.act('back')
   assert.equal(g.ui.round.orders.length,0)
   assert.equal(g.ui.round.hp,hp)
   fight(g);step(g)

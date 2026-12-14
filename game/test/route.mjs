@@ -29,7 +29,6 @@ export function toArea(g,zone){
     if(id===zone){
       for(const door of path){
         visit(g,door)
-        g.act('ok')
         assert.equal(g.s.zone,door.to)
       }
       return
@@ -48,10 +47,19 @@ export function visit(g,dest){
   const queue=[{x:g.s.x,y:g.s.y,path:[]}]
   const seen=new Set()
   for(const p of queue){
-    if(distance(p,dest)<=1){
-      for(const key of p.path)g.act(key)
+    if(dest.to?g.doorway(p.x,p.y)===dest:distance(p,dest)<=1){
+      for(const key of p.path){
+        g.act(key)
+        if(g.ui.round?.wild){
+          settle(g)
+          g.act('right');g.act('up');g.act('ok')
+          settle(g)
+          assert.equal(g.ui.mode,'field')
+        }
+      }
+      if(dest.to)return
       assert(distance(g.s,dest)<=1)
-      if(g.siteHere()!==dest&&distance(g.s,dest)===1&&g.area().walk&&dest.actor){
+      if(g.siteHere()!==dest&&distance(g.s,dest)===1&&!g.moveable(dest.x,dest.y)){
         const face=Object.keys(directions).find(k=>g.s.x+directions[k][0]===dest.x&&g.s.y+directions[k][1]===dest.y)
         g.act(face)
       }
@@ -59,6 +67,7 @@ export function visit(g,dest){
     }
     for(const [key,[dx,dy]] of Object.entries(directions)){
       const x=p.x+dx,y=p.y+dy
+      if(g.doorway(x,y)&&g.doorway(x,y)!==dest)continue
       if(seen.has(x+','+y)||!g.moveable(x,y))continue
       seen.add(x+','+y)
       queue.push({x,y,path:[...p.path,key]})
@@ -75,14 +84,18 @@ export function choose(g,i){
   g.act('ok')
   read(g)
 }
+export function settle(g){
+  if(g.ui.fx)g.tick(5000)
+}
 export function fight(g){
+  settle(g)
   for(let n=0;n<72&&g.ui.mode==='battle';n++){
     const r=g.ui.round
     if(r.hold)g.act('down')
-    g.act('ok')
+    g.act('ok');settle(g)
   }
   assert.equal(g.ui.mode,'victory',manuscript(g)?.goal)
-  g.act('ok')
+  g.act('ok');settle(g)
   read(g)
 }
 export function reach(g){
@@ -92,7 +105,7 @@ export function reach(g){
   if(stop.walk&&g.s.riding)g.act('ride')
   visit(g)
   g.act('ok')
-  read(g)
+  read(g);settle(g)
 }
 export function step(g,answer){
   const old=g.s.done.length,stop=manuscript(g)

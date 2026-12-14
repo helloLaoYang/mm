@@ -53,6 +53,25 @@ export function compose(id){
   return samples
 }
 
+// A short pitch sweep with a percussive noise layer for each battle cue.
+const cues={
+  enter:[110,990,.36,.25],exit:[710,135,.34,.22],hit:[150,39,.18,.64],
+  slash:[810,195,.23,.72],pulse:[1300,95,.29,.24],counter:[228,65,.21,.54],
+  guard:[344,544,.17,.15],mark:[775,1420,.22,.12],rally:[247,494,.32,.08],
+  supply:[392,785,.26,.03],mend:[440,880,.26,.03]
+}
+export function effectSamples(id){
+  const [a,b,duration,noise]=cues[id]
+  const pcm=new Float32Array(Math.round(sampleRate*duration))
+  let phase=0
+  for(let i=0;i<pcm.length;i++){
+    const t=i/pcm.length
+    phase+=2*Math.PI*a*(b/a)**t/sampleRate
+    const amplitude=Math.min(1,t*22)*(1-t)**1.8
+    pcm[i]=.52*amplitude*((1-noise)*Math.sin(phase)+noise*Math.sin(i*i*.1427)*Math.sin(i*.47))
+  }
+  return pcm
+}
 export function soundtrack(){
   let context,music,effects,playing,current
   const buffers=new Map()
@@ -87,7 +106,12 @@ export function soundtrack(){
       source.connect(gain).connect(music);source.start()
       playing={source,gain};current=id
     }
-    if(action&&!['up','down','left','right'].includes(action)){
+    if(cues[action]){
+      const pcm=effectSamples(action),buf=context.createBuffer(1,pcm.length,sampleRate)
+      buf.copyToChannel(pcm,0)
+      const sound=context.createBufferSource()
+      sound.buffer=buf;sound.connect(effects);sound.start()
+    }else if(action&&!['up','down','left','right'].includes(action)){
       const osc=context.createOscillator(),gain=context.createGain()
       osc.type='triangle'
       osc.frequency.value=action==='back'?330:action==='ride'?165:659

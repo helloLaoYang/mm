@@ -42,6 +42,37 @@ The reference was the [Chinese NES file supplied for the study][source]. Its SHA
 
 The morning shift, wages, board, lettered dialogue, prices, relief loan rule, simplified services, combined inn floor, two cave floors and interregional freight travel belong to this adaptation. The eight parking spaces do not imply eight independently controlled vehicles. The [FC guide][guide] gives a different rental condition involving an immobilized vehicle. The story uses the road accident because the prototype has no individual component failure system.
 
+## Movement and contact
+
+Rado has twelve connected areas including the basin. The twenty-two directed thresholds share a landing point with each room definition. A movement step triggers the crossing. A held direction pauses on arrival until the player releases it or changes direction. The transfer station guard remains a conversation.
+
+The foot position determines contact. The party uses one cell on foot. A moving or parked hull uses two side-by-side cells in this region. A walker reserves both cells during a stride and pauses beside the party. The pond child, driver, traveler, shopper, rookie and guest each have a short local walk. In conversation, residents pause. Furniture, terminals, water, bridge edges, the garage stacks, freight, rock and the parked hull block entry. A record on a newly blocked cell reopens at the nearest free cell.
+
+The cast uses articulated 2.5D pixel models. Rigid patches from the original character sheets move at the shoulders, elbows, hips, knees and boots. The hunter's scarf follows the stride. The hound's head, tail and four legs have separate pivots. The service bay has a green terminal, a brass-trimmed storage chest and an east passage. The north sinkhole is an inspection site. Enter the south tunnel through the sandstone ridge from its lower edge. Both ends of the ridge are open.
+
+## Commands and encounters
+
+The [MM1 command screen](https://www.nintendo.co.jp/wii/vc/vc_mmx/img/page_04/04_ph_b.gif) informed the two-column arrangement. The [Returns party menu](https://www.nintendo.co.jp/wii/vc/vc_mmr/img/page_05/05_ph_d.gif) informed the separate group and vehicle windows. The [Returns combat view](https://www.nintendo.co.jp/wii/vc/vc_mmr/img/page_06/06_ph_a.gif) informed the opposing sides and lower command panel. The following commands, prices, timing and encounter rates belong to this game.
+
+| Field | Equipment and party | Battle | Other battle orders |
+| --- | --- | --- | --- |
+| Talk | Items | Attack or Pulse | Supply |
+| Search | Equipment | Guard | Examine |
+| Board or Get out | Status | Role ability | Flee |
+| Map | Vehicle | | |
+
+Confirm on open ground, Q or LB opens field commands. The same confirm button near a person or object acts directly. Equipment toggles the Hunter's gloves and boots. Status lists the active bonuses. Vehicle shows the driver and boarding or towing choices. Escape or Menu opens system functions. Shop confirmation displays the new balance. Cancel returns to the selected row without moving goods or money.
+
+| Area | Random opponents | Minimum safe steps on entry | Chance per eligible step |
+| --- | --- | --- | --- |
+| Basin | Walking can, patrol bee, hopper | 8 | 10.5% |
+| White flags | Gold ant, bio snail | 3 | 19% |
+| Lower gallery | Bio snail, hopper | 3 | 19% |
+
+Blocked moves, door crossings and standing still cannot start a random fight. Adjacent interactions take priority. After a fight the basin grants nine quiet steps and the cave grants five. Wild victories pay the opponent's power plus two gold. They leave rank, one-time rewards and story events unchanged. Fleeing the gallery encounter leaves the vehicle in place.
+
+The opening wipe lasts 580 ms. Commands resolve one by one. A normal action lasts 550 ms, guard lasts 360 ms and the counter lasts 590 ms. Health and armor change at contact. The 500 ms return wipe finishes before the game grants rewards or resumes a scene. Input during either wipe or a committed action cannot submit another order.
+
 ## Freedom of movement
 
 - A fresh journey starts outside the workshop after a skippable four-shot opening. The film can be replayed from the title without altering records.

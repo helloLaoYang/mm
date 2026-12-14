@@ -25,12 +25,16 @@ export const travel = (s, kind) => !['water','rock','wall'].includes(kind) && !(
 
 // Each patch is a center and two radii. Later patches can cut a crossing through water.
 export function landscape(chapter,flags) {
+  const finish=grid=>{
+    for(const [l,t,r,b] of chapter.solid||[])for(let y=t;y<=b;y++)grid[y].fill('wall',l,r+1)
+    return grid
+  }
   if(chapter.walk){
     const grid=Array.from({length:chapter.height||rows},()=>Array(chapter.width||columns).fill('wall'))
     for(const [left,top,right,bottom] of chapter.walk){
       for(let y=top;y<=bottom;y++)grid[y].fill('floor',left,right+1)
     }
-    return grid
+    return finish(grid)
   }
   const grid=Array.from({length:rows},()=>Array(columns).fill(chapter.ground||'grass'))
   for(const [kind,x,y,rx,ry,requires] of chapter.patches){
@@ -46,7 +50,7 @@ export function landscape(chapter,flags) {
     }
     grid[site.y][site.x]='yard'
   }
-  return grid
+  return finish(grid)
 }
 
 
@@ -72,6 +76,7 @@ export function restore(raw,book){
     const area=locationOf(c,s.zone)
     const inside=(a,p)=>a && Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<(a.width||columns)&&p.y<(a.height||rows)
     const progress=(d,r)=>r&&Array.isArray(r.done)&&r.done.every(i=>Number.isInteger(i)&&d?.steps[i])&&Array.isArray(r.cleared)
+    if(s.quiet!==undefined&&(!Number.isInteger(s.quiet)||s.quiet<0||s.quiet>30))return null
     if(s.version!==2||!inside(area,s)||s.homecoming&&!c.homecoming||!progress(c,s)||!s.regions||!Object.entries(s.regions).every(([i,r])=>book[i]&&progress(book[i],r))||
        !Array.isArray(s.hp)||!s.hp.length||s.hp.length>3||!s.hp.every(Number.isFinite)||
        ![s.rank,s.packs,s.credits,s.sp,s.stored].every(v=>Number.isInteger(v)&&v>=0)||!s.flags||typeof s.flags!=='object'||
@@ -82,9 +87,9 @@ export function restore(raw,book){
   }catch{return null}
 }
 
-export function journey(book,saved,save=()=>{},panel){
+export function journey(book,saved,save=()=>{},panel,random=Math.random){
   const s=saved||newRun()
-  const ui={mode:'field',cursor:0,note:'',pages:[],round:null,trail:[],delta:0}
+  const ui={mode:'field',cursor:0,note:'',pages:[],round:null,trail:[],delta:0,locals:new Map(),stride:0,fx:null}
   let grid
   const chapter=()=>book[s.chapter]
   const area=()=>locationOf(chapter(),s.zone)
@@ -92,16 +97,65 @@ export function journey(book,saved,save=()=>{},panel){
   const ground=(x,y)=>grid[y]?.[x]||'wall'
   const pending=()=>area().extras.filter(p=>!s.cleared.includes(p.id))
   const visible=p=>!p.until||!s.flags[p.until]
-  const sites=()=>Object.values(area().sites).filter(visible)
-  const canBoard=()=>s.park?.zone===s.zone&&distance(s,s.park)<=1
-  const moveable=(x,y)=>travel(s,ground(x,y))&&!(area().walk&&sites().some(p=>p.actor&&p.x===x&&p.y===y))
+  const sites=()=>Object.values(area().sites).filter(visible).map(p=>ui.locals.get(p)||p)
+  const doorway=(x,y)=>sites().find(p=>p.to&&p.y===y&&x>=p.span[0]&&x<=p.span[1])
+  const inRado=()=>s.chapter===0
+  const parkedAt=(x,y)=>s.park?.zone===s.zone&&y===s.park.y&&(x===s.park.x||inRado()&&x===s.park.x-1)
+  const canBoard=()=>s.park?.zone===s.zone&&(distance(s,s.park)<=1||inRado()&&distance(s,{x:s.park.x-1,y:s.park.y})<=1)
+  function clear(x,y,riding,ignorePark=false){
+    if(!travel({riding},ground(x,y)))return false
+    if(!inRado())return true
+    if(!ignorePark&&parkedAt(x,y))return false
+    if(s.zone==='hollow'&&!s.flags.rescued&&y===4&&(x===15||x===16))return false
+    return ![...sites(),...pending()].some(p=>!p.to&&p.y===y&&(p.x===x||p.walking&&p.from===x))
+  }
+  const fits=(x,y,riding,ignorePark=false)=>clear(x,y,riding,ignorePark)&&
+    (!inRado()||!riding||clear(x-1,y,true,ignorePark))
+  const moveable=(x,y)=>fits(x,y,s.riding)
   function siteHere(){
     const [dx,dy]=Object.values(directions).find(d=>d[2]===s.face)
-    const nearby=[...pending(),...sites()].filter(p=>distance(s,p)<=1)
+    const nearby=[...pending(),...sites()].filter(p=>!p.to&&(distance(s,p)<=1||
+      s.riding&&inRado()&&distance({x:s.x-1,y:s.y},p)<=1))
     return nearby.find(p=>p.x===s.x+dx&&p.y===s.y+dy)||nearby.find(p=>!distance(s,p))||nearby[0]
   }
+  function settlePosition(){
+    ui.locals.clear()
+    ui.trail=[]
+    if(!inRado())return
+    // Older records can contain a position inside a prop or on a newly active threshold.
+    function place(p,riding,ignorePark=false){
+      const valid=(x,y)=>fits(x,y,riding,ignorePark)&&!doorway(x,y)
+      if(valid(p.x,p.y))return
+      let best=Infinity,spot
+      grid.forEach((row,y)=>row.forEach((_,x)=>{
+        const d=distance(p,{x,y})
+        if(d<best&&valid(x,y)){spot={x,y};best=d}
+      }))
+      Object.assign(p,spot)
+    }
+    if(s.park?.zone===s.zone)place(s.park,true,true)
+    place(s,s.riding)
+  }
+  function residents(delta){
+    for(const p of Object.values(area().sites)){
+      if(!p.stroll)continue
+      if(!ui.locals.has(p))ui.locals.set(p,{...p,step:0,wait:500+(p.x*317)%1400,walking:0})
+      const q=ui.locals.get(p)
+      if(q.walking){
+        q.walking=Math.max(0,q.walking-delta)
+        continue
+      }
+      q.wait-=delta
+      if(q.wait>0||distance(s,q)<=1)continue
+      const dx=p.stroll[q.step],x=q.x+dx,y=q.y
+      if(!clear(x,y,false)||doorway(x,y)||[s,...ui.trail.slice(0,s.hp.length)].some(a=>a.y===y&&(a.x===x||s.riding&&a.x-1===x)))continue
+      q.from=q.x;q.x=x;q.walking=360
+      q.step=(q.step+1)%p.stroll.length
+      q.wait=dx===p.stroll[q.step]?120:2100
+    }
+  }
   function notice(message){ui.note=message;ui.delta++}
-  function screen(mode){ui.mode=mode;ui.cursor=0;notice('');if(mode==='field')delete ui.event}
+  function screen(mode){ui.mode=mode;ui.cursor=0;notice('');if(mode==='field'){delete ui.event;delete ui.speaker}}
   function heal(){s.hp=s.hp.map((_,i)=>maxHp(s,i))}
   function rest(){heal();if(s.car)s.sp=maxSp(s)}
   function spawn(x,y){
@@ -113,6 +167,8 @@ export function journey(book,saved,save=()=>{},panel){
     if(s.riding&&dest.vehicles===false)return notice('Leave the vehicle outside.|车辆需停在外面。')
     s.zone=zone;s.x=x;s.y=y;ui.trail=[]
     grid=landscape(area(),s.flags)
+    settlePosition()
+    if(dest.wild)s.quiet=Math.max(s.quiet||0,zone==='world'?8:3)
     screen('field')
     save(s)
   }
@@ -128,15 +184,17 @@ export function journey(book,saved,save=()=>{},panel){
     delete s.regions[index]
     grid=landscape(area(),s.flags)
     spawn(...chapter().start)
+    settlePosition()
     screen('field');save(s)
   }
   function start(){
     const [zone,x,y]=chapter().opening||['world',...chapter().start]
-    s.zone=zone;spawn(x,y);grid=landscape(area(),s.flags);screen('field')
+    s.zone=zone;spawn(x,y);grid=landscape(area(),s.flags);settlePosition();screen('field')
     s.journal.push('Six in the morning. Sis handed me my goggles, both lenses clean.|清晨六点。姐姐把护目镜递给我，两块镜片都擦过了。')
   }
   if(saved){
     grid=landscape(area(),s.flags)
+    settlePosition()
     if(s.finished)screen('ending')
     else if(s.boundary)screen('chapter')
   }else start()
@@ -162,6 +220,10 @@ export function journey(book,saved,save=()=>{},panel){
     if(effect.warp)spawn(...effect.warp)
     if(effect.record)s.journal.push(effect.record)
     grid=landscape(area(),s.flags)
+    if(effect.car&&inRado()){
+      if(s.zone==='hollow'){s.x=16;s.y=4}
+      settlePosition()
+    }
   }
 
   function conclude(stop,answer){
@@ -226,8 +288,8 @@ export function journey(book,saved,save=()=>{},panel){
     }
     if(store==='gear'){
       for(const [flag,label,cost] of [['gloves','Work gloves · +2 attack on foot|帆布手套 · 步行攻击 +2',15],['boots','Boots · −2 incoming on foot|工装靴 · 步行受伤 −2',20]]){
-        if(!s.flags[flag])add(label,cost,()=>{s.flags[flag]=true;return 'Equipped.|已穿戴。'})
-        else add(flag==='gloves'?'Sell gloves|卖出手套':'Sell boots|卖出工装靴',-Math.floor(cost/2),()=>{delete s.flags[flag];return 'Sold.|已售出。'})
+        if(!s.flags[flag])add(label,cost,()=>{s.flags[flag]=true;delete s.flags[flag+'Off'];return 'Equipped.|已穿戴。'})
+        else add(flag==='gloves'?'Sell gloves|卖出手套':'Sell boots|卖出工装靴',-Math.floor(cost/2),()=>{delete s.flags[flag];delete s.flags[flag+'Off'];return 'Sold.|已售出。'})
       }
     }
     if(store==='stash'){
@@ -253,6 +315,9 @@ export function journey(book,saved,save=()=>{},panel){
     const row=rows[ui.cursor]
     if(!row)return screen('field')
     if(row.cost>0&&s.credits-row.cost<(s.flags.schoolFund?530:0))return notice(s.flags.schoolFund?'530 G is reserved for school.|学校的 530 G 已留出。':'Not enough gold.|金币不足。')
+    if(row.cost&&ui.mode==='shop'){
+      ui.shop.index=ui.cursor;screen('purchase');return
+    }
     const result=row.accept()
     if(result===false)return notice('Nothing to transfer.|没有可用的物品。')
     s.credits-=row.cost
@@ -263,10 +328,9 @@ export function journey(book,saved,save=()=>{},panel){
     save(s)
   }
   // The place the player chooses determines the event. Only actual story dependencies apply.
-  function interact(){
-    const p=siteHere()
-    if(!p)return notice('No one in reach.|附近没有可以交谈的人。')
-    if(p.to)return enter(p.to,...p.at)
+  function interact(p=siteHere()){
+    if(!p)return screen('commands')
+    if(p.actor)ui.speaker=p
     if(p.scene){
       ui.event=p.scene
       return dialogue(p.scene.talk,()=>screen('choice'))
@@ -308,7 +372,14 @@ export function journey(book,saved,save=()=>{},panel){
   function board(){
     if(!s.car)return notice('No vehicle yet.|还没有战车。')
     if(s.riding){
-      s.riding=false;s.park={x:s.x,y:s.y,zone:s.zone}
+      if(inRado()){
+        const space=[[0,1],[1,0],[0,-1],[-1,1],[-2,0],[-1,-1]].find(([dx,dy])=>
+          clear(s.x+dx,s.y+dy,false)&&!doorway(s.x+dx,s.y+dy))
+        if(!space)return notice('No room to step out.|这里没有下车的空位。')
+        s.park={x:s.x,y:s.y,zone:s.zone}
+        s.x+=space[0];s.y+=space[1]
+      }else s.park={x:s.x,y:s.y,zone:s.zone}
+      s.riding=false
       notice('Parked. Your vehicle is marked on the map.|已停车，地图上可查看车辆位置。')
     }else{
       if(!canBoard())return notice('Go back to the parked vehicle or call a tow from the menu.|回到停车点或在菜单中呼叫拖车。')
@@ -321,65 +392,129 @@ export function journey(book,saved,save=()=>{},panel){
   function move(dir){
     const [dx,dy,face]=directions[dir]
     s.face=face
-    if(!moveable(s.x+dx,s.y+dy)){
-      const t=ground(s.x+dx,s.y+dy)
+    const x=s.x+dx,y=s.y+dy
+    const door=doorway(x,y)
+    if(!moveable(x,y)){
+      const t=ground(x,y)
       if(t==='trees'||t==='stairs')notice('Only on foot.|这里需要下车步行。')
       return
     }
+    if(door)return enter(door.to,...door.at)
     ui.note=''
     ui.trail.unshift({x:s.x,y:s.y,face})
     ui.trail.length=Math.min(ui.trail.length,4)
-    s.x+=dx;s.y+=dy
+    s.x=x;s.y=y;ui.stride++
+    const table=area().wild
+    if(table){
+      if(s.quiet===undefined)s.quiet=s.zone==='world'?8:3
+      if(s.quiet>0)s.quiet--
+      else if(!siteHere()&&random()<(s.zone==='world'?.105:.19)){
+        return fight(table[Math.floor(random()*table.length)],()=>{screen('field');save(s)},true)
+      }
+    }
     if(ui.trail.length===4 && (s.x+s.y)%6===0)save(s)
   }
 
-  // A turn is committed only after every active crew member has an order.
-  function fight(enemy,after){
+  // The engine owns the clock. Apply each result once at the contact frame.
+  function animate(kind,duration,details,impact,then){
+    ui.fx={kind,duration,elapsed:0,impact,then,...details}
+    ui.cue=kind
+  }
+  function tick(delta){
+    if(!ui.fx&&ui.mode==='field'&&inRado())residents(delta)
+    while(ui.fx&&delta>0){
+      const fx=ui.fx
+      const dt=Math.min(delta,fx.duration-fx.elapsed)
+      fx.elapsed+=dt;delta-=dt
+      if(fx.impact&&fx.elapsed>=fx.duration*.5){
+        fx.impact(fx)
+        fx.impact=null
+        if(fx.damage||fx.hurt)ui.cue='hit'
+      }
+      if(fx.elapsed<fx.duration)break
+      ui.fx=null
+      fx.then?.()
+    }
+  }
+  function fight(enemy,after,wild=false){
     const [id,hp,power,hold=0]=enemy
-    ui.round={id,hp,max:hp,power,hold,turn:1,orders:[],log:[],after}
+    ui.round={id,hp,max:hp,power,hold,turn:1,orders:[],log:[],after,wild}
     screen('battle')
+    animate('enter',580)
+  }
+  function leaveBattle(result){
+    const r=ui.round
+    animate('exit',500,{},null,()=>{
+      ui.round=null
+      if(area().wild)s.quiet=s.zone==='world'?9:5
+      if(result==='victory'){
+        if(r.wild)s.credits+=r.power+2
+        else if(!r.hold){s.rank++;s.credits+=20;s.hp=s.hp.map((h,i)=>Math.min(maxHp(s,i),h+10))}
+        r.after()
+        return
+      }
+      screen('field')
+      if(result==='defeat'){
+        rest()
+        notice('Regrouped. Watch for heavy turns.|队伍已重整。注意强攻回合。')
+      }else notice('Got away.|顺利离开了。')
+      save(s)
+    })
   }
   const active=()=>s.hp.map((h,i)=>h>0?i:-1).filter(i=>i>=0)
+  const equipped=id=>s.flags[id]&&!s.flags[id+'Off']
+  const driving=i=>s.riding&&i===(s.driver||0)&&s.sp>0
+  const attack=i=>9+2*s.rank+(!s.riding&&equipped('gloves')&&i===0?2:0)+(i===2?5:0)+(driving(i)?6:0)
   function order(command){
-    const r=ui.round
-    const living=active()
-    if(command===3 && r.orders.filter(c=>c===3).length>=s.packs)return notice('No supplies left.|补给不足。')
+    const r=ui.round,living=active()
+    if(command===4){ui.inspect=true;return}
+    if(command===5)return leaveBattle('escape')
+    if(command===3&&r.orders.filter(c=>c===3).length>=s.packs)return notice('No supplies left.|补给不足。')
     r.orders.push(command);ui.cursor=0;notice('')
     if(r.orders.length<living.length)return
-    let damage=0, guard=false, rally=false
-    for(const [j,c] of r.orders.entries()){
-      const actor=living[j]
-      const strike=9+2*s.rank+(!s.riding&&s.flags.gloves&&actor===0?2:0)+(actor===2?5:0)+(actor===(s.driver||0)&&s.riding&&s.sp>0?6:0)
-      if(c===0)damage+=strike
-      if(c===1)guard=true
-      if(c===2){
-        if(actor===0){damage+=Math.floor(strike/2);r.marked=true}
-        if(actor===1){
+    const orders=r.orders
+    r.orders=[]
+    const guard=orders.includes(1),victim=living[(r.turn-1)%living.length]
+    const marked=r.marked||orders.some((c,j)=>c===2&&living[j]===0)
+    let total=0,raw=0,rally=0
+    function endTurn(){
+      if(!active().length)return screen('defeat')
+      if(!r.hp||r.hold&&r.turn>=r.hold)return screen('victory')
+      r.turn++
+    }
+    function reply(){
+      if(!r.hp){r.log=[total,victim,0,0];return endTurn()}
+      animate('counter',590,{victim,guard},fx=>{
+        let incoming=r.power*(r.turn%3===0?2:1)
+        if(guard)incoming=Math.ceil(incoming/3)
+        if(!s.riding&&equipped('boots')&&victim===0)incoming=Math.max(0,incoming-2)
+        const absorbed=s.riding?Math.min(s.sp,incoming):0
+        s.sp-=absorbed
+        const hurt=incoming-absorbed
+        s.hp[victim]=Math.max(0,s.hp[victim]-hurt)
+        fx.hurt=incoming;fx.absorbed=absorbed
+        r.log=[total,victim,hurt,absorbed]
+      },endTurn)
+    }
+    function perform(j){
+      if(j===living.length)return reply()
+      const actor=living[j],c=orders[j]
+      const kind=[driving(actor)?'pulse':'slash','guard',['mark','mend','rally'][actor],'supply'][c]
+      animate(kind,c===1?360:550,{actor},fx=>{
+        if(c===0)raw+=attack(actor)
+        if(kind==='mark'){raw+=Math.floor(attack(actor)/2);r.marked=true}
+        if(kind==='rally'){rally=living.length*4;raw+=8}
+        if(kind==='mend'){
           if(s.riding)s.sp=Math.min(maxSp(s),s.sp+15)
           else s.hp=s.hp.map((h,i)=>h?Math.min(maxHp(s,i),h+7):h)
         }
-        if(actor===2){rally=true;damage+=8}
-      }
-      if(c===3){
-        s.packs--
-        s.hp=s.hp.map((h,i)=>Math.min(maxHp(s,i),h+24))
-      }
+        if(c===3){s.packs--;s.hp=s.hp.map((h,i)=>Math.min(maxHp(s,i),h+24))}
+        const next=Math.round(raw*(marked?1.35:1))+rally
+        fx.damage=next-total;total=next
+        r.hp=Math.max(r.hold?1:0,r.hp-fx.damage)
+      },()=>perform(j+1))
     }
-    if(r.marked)damage=Math.round(damage*1.35)
-    if(rally)damage+=living.length*4
-    r.hp=Math.max(r.hold?1:0,r.hp-damage)
-    let incoming=r.hp ? r.power*(r.turn%3===0?2:1) : 0
-    if(guard)incoming=Math.ceil(incoming/3)
-    const victim=living[(r.turn-1)%living.length]
-    if(!s.riding&&s.flags.boots&&victim===0)incoming=Math.max(0,incoming-2)
-    const absorbed=s.riding?Math.min(s.sp,incoming):0
-    s.sp-=absorbed
-    s.hp[victim]=Math.max(0,s.hp[victim]-incoming+absorbed)
-    r.log=[damage,victim,incoming-absorbed,absorbed]
-    r.orders=[]
-    if(!active().length)return screen('defeat')
-    if(!r.hp || r.hold && r.turn>=r.hold)return screen('victory')
-    r.turn++
+    perform(0)
   }
 
   const menuItems=()=>[
@@ -388,15 +523,50 @@ export function journey(book,saved,save=()=>{},panel){
     ['routes','Road map|行车地图'],['save','Save record|保存记录'],['load','Load record|载入记录'],
     ['settings','Settings|设置'],['title','Title screen|返回标题']
   ]
-  function menu(){
-    const key=menuItems()[ui.cursor][0]
+  const commandItems=()=>['Talk|交谈','Search|调查',s.riding?'Get out|下车':'Board|乘车','Map|地图',
+    'Items|道具','Equipment|装备','Status|状态','Vehicle|战车']
+  const gear=[['gloves','Work gloves|帆布手套','On foot   ATK +2|步行攻击 +2'],['boots','Work boots|工装靴','On foot   Damage −2|步行受伤 −2']]
+  const canTalk=p=>!!p?.actor&&!['crate','bionic-pochi'].includes(p.actor)&&!p.enemy
+  function command(){
+    ui.commandCursor=ui.cursor
+    const p=siteHere()
+    if(ui.cursor<2){
+      if(p&&canTalk(p)===(ui.cursor===0)){
+        screen('field')
+        return interact(p)
+      }
+      return notice(ui.cursor?'Nothing to inspect here.|这里没有可调查的东西。':'No one in reach.|附近没有可以交谈的人。')
+    }
+    if(ui.cursor===2){screen('field');return board()}
+    screen(['map','items','gear','status','vehicle'][ui.cursor-3])
+  }
+  function subcommand(mode){
+    if(mode==='status')return backToCommands()
+    if(mode==='items'){
+      if(!ui.cursor)return menu('heal')
+      return screen('map')
+    }
+    if(mode==='vehicle'){
+      if(ui.cursor)return menu('tow')
+      screen('field');return board()
+    }
+    const [id]=gear[ui.cursor]
+    if(!s.flags[id])return notice('Not in your bag.|背包里没有这件装备。')
+    if(equipped(id))s.flags[id+'Off']=true
+    else delete s.flags[id+'Off']
+    notice(equipped(id)?'Equipped.|已穿戴。':'Stowed.|已卸下。');save(s)
+  }
+  function backToCommands(){
+    screen('commands');ui.cursor=ui.commandCursor
+  }
+  function menu(key=menuItems()[ui.cursor][0]){
     if(key==='resume')screen('field')
     else if(key==='heal'){
       if(!s.packs)return notice('No supplies left.|没有补给了。')
       s.packs--;rest();screen('field');notice('Crew and hull restored.|全员与装甲已恢复。');save(s)
     }else if(key==='tow'){
       if(!s.car||s.riding||area().vehicles===false||!travel({riding:true},ground(s.x,s.y)))return notice('A tow needs open ground and a parked vehicle.|拖车需要空地和停放的车辆。')
-      s.park={x:s.x,y:s.y,zone:s.zone};screen('field');notice('Tow complete.|拖车已送达。');save(s)
+      s.park={x:s.x,y:s.y,zone:s.zone};settlePosition();screen('field');notice('Tow complete.|拖车已送达。');save(s)
     }else if(key==='buy'){
       if(s.credits-(s.flags.schoolFund?530:0)<30)return notice(s.flags.schoolFund?'Keep 530 G for the school.|要给学校留下 530 G。':'You need 30 G.|需要 30 G。')
       s.credits-=30;s.packs++;save(s);notice('Supplies +1|补给 +1')
@@ -404,10 +574,12 @@ export function journey(book,saved,save=()=>{},panel){
     else{save(s);panel?.(key)}
   }
   function act(key){
+    if(ui.fx)return
     const mode=ui.mode
     if(mode==='field'){
       if(directions[key])move(key)
       if(key==='ok')interact()
+      if(key==='commands')screen('commands')
       if(key==='ride')board()
       if(key==='menu'||key==='back')screen('menu')
       if(key==='map')screen('map')
@@ -422,19 +594,14 @@ export function journey(book,saved,save=()=>{},panel){
       if(key==='ok' && (ui.pages.shift(),ui.pages.length===0))ui.next()
       return
     }
-    if(mode==='victory' && key==='ok'){
-      const won=ui.round
-      ui.round=null
-      if(!won.hold){s.rank++;s.credits+=20;s.hp=s.hp.map((h,i)=>Math.min(maxHp(s,i),h+10))}
-      won.after()
+    if(mode==='victory'||mode==='defeat'){
+      if(key==='ok')leaveBattle(mode)
       return
     }
-    if(mode==='defeat'&&key==='ok'){
-      rest();ui.round=null;screen('field');notice('Back at the encounter. Try guarding the heavy turns.|已回到当前遭遇点。强攻回合试试防御。')
-      save(s)
+    if(ui.inspect){
+      if(['back','ok','menu'].includes(key))ui.inspect=false
       return
     }
-
     if(mode==='chapter'||mode==='ending'){
       if(key==='back'){delete s.boundary;delete s.homecoming;s.finished=false;screen('field');save(s)}
       else if(mode==='chapter'&&(key==='ok'||key==='routes')){
@@ -445,15 +612,31 @@ export function journey(book,saved,save=()=>{},panel){
       else if(key==='menu'||key==='ok'){if(panel)panel('title');else screen('restart')}
       return
     }
-    const count={choice:ui.event?.options.length,menu:menuItems().length,restart:2,battle:4,shop:ui.shop?.rows.length+1,routes:book.length}[mode]
+    if(mode==='commands'&&key==='commands')return screen('field')
+    if(mode==='purchase'&&['back','menu','ok'].includes(key)){
+      const accept=key==='ok'&&!ui.cursor
+      ui.cursor=ui.shop.index
+      if(accept)trade()
+      if(ui.mode==='purchase')ui.mode='shop'
+      return
+    }
+    const sub=['items','gear','status','vehicle'].includes(mode)
+    const count={commands:8,purchase:2,items:2,gear:2,status:1,vehicle:2,choice:ui.event?.options.length,menu:menuItems().length,restart:2,battle:6,shop:ui.shop?.rows.length+1,routes:book.length}[mode]
     if(!count)return
     if(directions[key]){
-      ui.cursor=(ui.cursor+(['left','up'].includes(key)?count-1:1))%count
+      if(mode==='battle'||mode==='commands'){
+        const rows=count/2
+        if(key==='left'||key==='right')ui.cursor=(ui.cursor+rows)%count
+        else ui.cursor=Math.floor(ui.cursor/rows)*rows+(ui.cursor+(key==='up'?rows-1:1))%rows
+      }else ui.cursor=(ui.cursor+(['left','up'].includes(key)?count-1:1))%count
       notice('')
     }else if(key==='back'||key==='menu'||mode==='routes'&&key==='routes'){
+      if(sub)return backToCommands()
       if(mode==='battle'){ui.round.orders.pop();ui.cursor=0}
       else screen(s.finished?'ending':'field')
     }else if(key==='ok'){
+      if(mode==='commands')return command()
+      if(sub)return subcommand(mode)
       if(mode==='menu')menu()
       if(mode==='routes')travelTo(ui.cursor)
       if(mode==='shop')trade()
@@ -467,5 +650,5 @@ export function journey(book,saved,save=()=>{},panel){
       }
     }
   }
-  return {s,ui,chapter,area,sites,ground,siteHere,pending,canBoard,moveable,active,act,menuItems}
+  return {s,ui,chapter,area,sites,ground,siteHere,pending,canBoard,moveable,active,act,menuItems,commandItems,gear,canTalk,doorway,tick,attack,equipped,driving}
 }

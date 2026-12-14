@@ -65,3 +65,30 @@ BOTTOM LEFT SHOT. Same scene, cinematic extreme closeup on the FATHER's face as 
 BOTTOM RIGHT SHOT. Exterior shot on the garage threshold. RIGHT of frame the same SON young adult, tousled dark brown hair, tan worker jacket, long red scarf blowing, surprised and reaching out to accept a pair of brass aviator goggles with blue glass from his SISTER on LEFT with brown bob, orange head kerchief, green dress and white apron. She holds out the goggles tenderly. Sunlit dusty unpaved street, early morning, glowing rim light from the sky between them. Capture a candid family moment.
 Perfectly equal rectangular 2x2 panels, consistent cast and outfits, no written text or panel borders.
 ```
+
+## [Southern basin relief](relief.png)
+
+Edited from [the original basin](basin.png) using ImageGen.
+
+```text
+Edit this original open pixel JRPG overworld background. Preserve the 3:2 orthographic frame, the fields, paths, autumn forest edges, warm lighting, southeast lake and empty open navigable land. Integrate two natural geological cave mouths as part of the terrain. On the existing southern escarpment around 55% from left and 80% from top, add a dark low genuine tunnel carved into a long continuous raised rocky sandstone ridge with layered ledges at either side, a flat open apron to the SOUTH. Leave broad navigable routes around BOTH ends of the ridge. Second, in the upper grassland around 49% from left and 21% from top add a small natural sunken oval sinkhole with stratified rocks and a sloping rim on the south side. The rim catches golden sunlight. No standalone symbols, buildings, characters, lettering, UI, extra paths. Retain detailed stepped, richly shaded pixel art and original camera angle. Use the whole canvas with no border.
+```
+
+## [Battle stages](stages.png)
+
+Original background pair generated with ImageGen.
+
+```text
+Make an original hand-pixelled JRPG battle environment sprite sheet. Aspect ratio about 8:9, EXACTLY TWO equal panoramic 16:9 horizontal background scenes, stacked vertically edge to edge, one above the other, hard cut at 50 percent of image height. No border or gaps. Scenery only, NO figures, monsters, objects in the middle, vehicles, writing, labels or UI at all. Each half is a separate low-angle side view for a 2.5D turn based pixel battle. In each composition leave the entire lower 55 percent a spacious open gently lit flat warm dusty floor stretching from left to right, perfect for standing characters. Distant details at back. Drama and luminous color in the upper distance. Highly crafted precision clusters of chunky visible square pixels, intricate 16 bit pixel art with gorgeous golden rim lighting, atmospheric HD-2D depth, painterly light made of pixels, expressive and ordered.
+TOP HALF: Wide open ochre dust and scattered blades of golden prairie grass outdoor arena. A distant tiny rusty windmill town with sunlit orange roofs on the left, a plateau of layered red sandstone mesas across a grassy plain with far teal mountains under pale radiant morning clouds and a vast blue sky. Yellow sunlight falls across the ground.
+BOTTOM HALF: Wide open amber earth floor under a massive dark rocky sandstone cavern ceiling. Distant blue-green grotto in shadow, warm golden shaft of sunlight falling from a gap in the ceiling above right, a few white fabric strips tied along an abandoned small timber catwalk far in the background on the left. Fine specks of dust sparkle in sunlight. Clear softly lit flat playable area. Keep the bottom half as a fully separate cinematic panorama of the cave, NO sky. Both environments must be completely empty of characters.
+```
+
+## [Service bay](bay.png)
+
+Edited from the garage in [the original rooms](rooms.png) using ImageGen.
+
+```text
+Use ONLY the upper right garage room in this original reference sheet as the entire picture. Produce a single 16:9 widescreen full-bleed room with the same exact JRPG front-facing top-down orthographic perspective, pixel-art scale, lighting, colors and layout as the garage, with intricate precise visible square pixels. There must be only ONE room. Preserve the flight of stairs leading upwards along the extreme left wall, the work benches against the north wall, dusty beams of golden sunlight, loose tires in the far back corner, long slim steel work platform inlaid FLUSH into the floor in the center of the open space with ochre black striped edges, and a wide bright open exit threshold in the middle of the bottom edge. No cars, no people, NO letters or writing or signage. Keep the center and lower two thirds of the room WALKABLE OPEN smooth concrete, all the small details against the walls.
+Make three specific refinements. At 22% of the room width on the left worktop is an old small boxy computer with a luminous green CRT screen and little keyboard. At 82% of the room width just in front of the workbench is a squat steel storage trunk, in faded indigo blue with bright brass fittings. Both should be visible around 35% from the top of the frame. Cut a dim OPEN doorway into the extreme RIGHT wall halfway along it with striped amber-black safety bars on the sides, warm light spilling out onto bare floor. This is a real side passage that exits off the right edge, centered at 58% of the image height. Keep empty floor between doorways. Match illustration style and perspective faithfully.
+```

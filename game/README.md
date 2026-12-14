@@ -9,6 +9,8 @@ Run `node game/build.mjs /path/to/road.html` from the repository root with Node 
 | Action | Keyboard | Xbox standard layout |
 | --- | --- | --- |
 | Move or choose | WASD or arrows | Left stick or D-pad |
+| Enter a doorway or take stairs | Walk onto the threshold | Walk onto the threshold |
+| Field commands | Q | LB |
 | Talk, inspect, confirm or advance one shot | Z, E, Space or Enter | A |
 | Back, skip the film or undo an order | X or Backspace | B |
 | Park or board nearby | C | X |
@@ -25,12 +27,14 @@ Continue opens the autosave. Load record also lists three manual slots. Starting
 
 ## Travel and encounters
 
-Stand on an entrance or next to it. Face a person or counter to choose between nearby interactions. Park before entering a pedestrian room. The tow service works on vehicle-accessible ground. Changing regions by freight brings the vehicle to the arrival point. Ordering a turn commits it after the last active member confirms. The Hunter can mark an opponent, Kit can restore armor or health and Jo can rally the party.
+Step onto a threshold to enter or leave a building. Release the direction after changing rooms. A vehicle needs two free cells in Rado. Park outside pedestrian rooms. Face a person or counter to interact directly. Confirm on open ground or use Field commands anywhere on the field. Up and down move within a column, and left and right change columns. Review the balance before confirming a purchase or sale. Use Equipment to put gear on or take it off. The tow service works on vehicle-accessible ground. Changing regions by freight brings the vehicle to the arrival point.
+
+The basin and both South Cave floors have hidden encounters. Only successful steps count. A few steps after entry or combat are safe. Inspecting a suspicious crate can also trigger a one-time encounter. Examine shows an enemy's power without spending a turn. Flee leaves the encounter unfinished and pays nothing. The last active member's confirmation starts the action sequence. Earlier orders can be changed until then. The Hunter marks opponents, Kit restores armor or health and Jo rallies the party. Battle supplies restore up to 24 HP per member. Field supplies fully restore the crew and hull.
 
 There is no quest tracker. Conversations, choices and physical conditions open individual events. Different stories can overlap. The morning shift at the family table is available before taking any job. At a chapter close the player can stay in the region. After an ending the player can continue exploring.
 
 ## Development
 
-The numbered modules in [chapters](chapters/) contain dialogue, encounters and local conditions. [Rado’s areas](rado.mjs) define rooms, walkable rectangles, doorways and street residents. Text pairs use English first and Simplified Chinese second. [Story checks](continuity.md) cover dependencies and adaptations. See the [field atlas](../docs/art-atlas/README.md), [location sheets](art/prompts.md) and [scene art prompts](art/scene-prompts.md).
+The numbered modules in [chapters](chapters/) contain dialogue, encounters and local conditions. [Rado’s areas](rado.mjs) define rooms, collision masks, thresholds, patrols and encounters. The [joint models](models.mjs) pose the cast and the cave hound. The [renderer](paint.mjs) stages movement and combat from the engine clock. Text pairs use English first and Simplified Chinese second. [Story checks](continuity.md) cover dependencies and adaptations. See the [field atlas](../docs/art-atlas/README.md), [location sheets](art/prompts.md) and [scene art prompts](art/scene-prompts.md).
 
 Run `node --test game/test/01.test.mjs game/test/front.test.mjs` for Rado and the opening or `node --test game/test/*.test.mjs` for the shared journey. The tests walk the collision maps using normal actions. The test helper follows the manuscript when a specific order is useful. Other tests deliberately take different routes. Controller inputs are synthetic.

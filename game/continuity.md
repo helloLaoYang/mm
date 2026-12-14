@@ -4,7 +4,7 @@ Spoilers for the main route of [Coming Back Empty?](../books/README.md). The man
 
 ## 01 · Four Days’ Pay
 
-The opening ends outside the garage. Wages, the potato card and the bar are independent. Wolf mentions the beach film during the rescue if the bar was skipped, then leaves town. The north guard checks the vehicle alone. The potato card matters to the farm transaction. An independent morning-shift ending at the upstairs table can be reached without any previous event. Neither ending prevents further play. See the [NES observations and adaptation notes](rado.md).
+The opening ends outside the garage. Wages, the potato card and the bar are independent. Wolf mentions the beach film during the rescue if the bar was skipped, then leaves town. A wild fight changes no story flags. Leaving the gallery fight early keeps the hound and the vehicle in the cave. Surviving the two rounds leads to the rescue. The north guard checks the vehicle alone. The potato card matters to the farm transaction. An independent morning-shift ending at the upstairs table can be reached without any previous event. Neither ending prevents further play. See the [NES observations and adaptation notes](rado.md).
 
 ## 02 · The Cost of a Ride
 

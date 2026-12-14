@@ -14,15 +14,21 @@ try{
   const screen=interfacePainter(el('scene'),front,images,atlas,book,painter)
   const controls=controller(dispatch)
   let last=-1,lastDraw=-100,changed=true
+  function audio(key){
+    const ui=front.game()?.ui
+    music.update(front.track(),front.state.prefs,ui?.cue||key)
+    if(ui)delete ui.cue
+  }
   function dispatch(key,source){
     device=source
     music.unlock()
-    const before=front.game()?.ui.delta
+    const before=front.game()?.ui.delta,zone=front.game()?.s.zone,mode=front.game()?.ui.mode
     front.state.message=front.state.mode==='play'?'':front.state.message
     front.action(key)
     if(before!==front.game()?.ui.delta||front.state.message)noteUntil=clock+2800
-    music.update(front.track(),front.state.prefs,key)
+    audio(key)
     changed=true
+    return zone!==front.game()?.s.zone||mode!==front.game()?.ui.mode
   }
   function accessible({buttons,description}){
     const id=JSON.stringify(buttons)
@@ -33,6 +39,7 @@ try{
         node.setAttribute('aria-label',label)
         node.style.cssText='left:'+x/6.4+'%;top:'+y/3.6+'%;width:'+w/6.4+'%;height:'+h/3.6+'%'
         node.onclick=()=>{
+          if(front.game()?.ui.fx)return
           if(index!==undefined){
             const cursor=front.state.mode==='play'?front.game().ui:front.state
             cursor.cursor=index
@@ -62,9 +69,10 @@ try{
     if(!paused){
       const delta=last<0?0:now-last
       clock+=delta;last=now
-      const mode=front.state.mode
+      const track=front.track(),revision=front.game()?.ui.delta
       front.tick(delta)
-      if(mode!==front.state.mode)music.update(front.track(),front.state.prefs)
+      if(front.track()!==track||front.game()?.ui.cue)audio()
+      if(revision!==front.game()?.ui.delta)noteUntil=clock+2800
       poll(now)
       if(changed||now-lastDraw>=32){
         const note=clock<noteUntil&&front.state.mode==='play'?(front.state.message||front.game().ui.note):''

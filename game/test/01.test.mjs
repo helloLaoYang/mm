@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {book} from '../content.mjs'
 import {journey,restore,newRun,directions} from '../engine.mjs'
 import {controller,padActions} from '../controls.mjs'
-import {checkChapter,step,reach,choose,visit,fight,toArea,read} from './route.mjs'
+import {checkChapter,step,reach,choose,visit,fight,toArea,read,settle} from './route.mjs'
 
 test('01 · pay, errand, rescue, parked vehicle and guarded exit',()=>{
   checkChapter(1)
@@ -17,7 +17,7 @@ test('01 · pay, errand, rescue, parked vehicle and guarded exit',()=>{
   assert(!g.s.flags.potatoCard)
   choose(g,1);step(g);reach(g)
   assert.equal(g.ui.round.hold,2)
-  g.act('down');g.act('ok')
+  g.act('down');g.act('ok');settle(g)
   assert.equal(g.ui.round.turn,2)
   assert(!g.s.car)
   fight(g)
@@ -105,17 +105,20 @@ test('Rado · upstairs money, shop balances, storage, lodging and the memory cou
   g.s.hp[0]=1;use(g,'sis');assert.equal(g.s.hp[0],46)
   toArea(g,'store');use(g,'goods')
   g.act('ok');assert.equal(g.s.credits,7)
-  g.act('down');g.act('down');g.act('ok');assert.equal(g.s.packs,2)
+  g.act('down');g.act('down');g.act('ok')
+  assert.equal(g.ui.mode,'purchase');assert.equal(g.s.packs,3)
+  g.act('back');assert.equal(g.s.credits,7)
+  g.act('ok');g.act('ok');assert.equal(g.s.packs,2)
   assert.equal(g.s.credits,12)
-  g.act('up');g.act('up');g.act('ok');g.act('back')
+  g.act('up');g.act('up');g.act('ok');g.act('ok');g.act('back')
   assert.equal(g.s.packs,3);assert.equal(g.s.credits,2)
   toArea(g,'dock');use(g,'home');use(g,'trunk')
   g.act('ok');g.act('back');assert.equal(g.s.stored,1)
   toArea(g,'parking');use(g,'rental');assert(!g.s.car)
-  toArea(g,'store');use(g,'gear');g.act('ok')
+  toArea(g,'store');use(g,'gear');g.act('ok');g.act('ok')
   assert(g.s.flags.gloves);assert.equal(g.s.credits,22)
   toArea(g,'office');use(g,'memory');assert.equal(opened,'save')
-  toArea(g,'inn');g.s.hp[0]=5;use(g,'desk');g.act('ok')
+  toArea(g,'inn');g.s.hp[0]=5;use(g,'desk');g.act('ok');g.act('ok')
   assert.equal(g.s.hp[0],46);assert.equal(g.s.credits,18)
   toArea(g,'lab');use(g,'doc')
   toArea(g,'town');use(g,'transfer');assert.equal(g.s.zone,'town')
@@ -171,4 +174,138 @@ test('Rado · every door lands on open ground and every counter is in reach',()=
       if(p.to)assert(maps[p.to],p.name)
     }
   }
+})
+
+test('Rado · thresholds take a step, never an A press or a held return step',()=>{
+  const g=journey(book)
+  g.act('ok')
+  assert.equal(g.ui.mode,'commands')
+  g.act('back');g.act('up')
+  assert.equal(g.s.zone,'dock')
+  g.act('down')
+  assert.equal(g.s.zone,'town')
+  for(const [zone,map] of Object.entries({world:book[0],...book[0].zones})){
+    for(const door of Object.values(map.sites).filter(p=>p.to)){
+      for(const x of door.span){
+        const y=door.y
+        const dir=Object.entries(directions).find(([, [dx,dy]])=>{
+          const game=journey(book,{...newRun(),zone,x:x-dx,y:y-dy})
+          return game.s.x===x-dx&&game.s.y===y-dy
+        })
+        assert(dir,door.name)
+        const [key,[dx,dy]]=dir
+        const game=journey(book,{...newRun(),zone,x:x-dx,y:y-dy})
+        game.act(key)
+        assert.equal(game.s.zone,door.to,zone+' '+door.name)
+        assert.deepEqual([game.s.x,game.s.y],door.at,zone+' '+door.name)
+      }
+    }
+  }
+  const stairs=journey(book,{...newRun(),zone:'dock',x:3,y:7})
+  const c=controller(key=>{
+    const zone=stairs.s.zone
+    stairs.act(key)
+    return zone!==stairs.s.zone
+  })
+  c.down('ArrowLeft');c.poll(0,null,100);c.poll(600,null,100)
+  assert.equal(stairs.s.zone,'loft')
+  c.up('ArrowLeft');c.poll(630,null,100);c.down('ArrowLeft');c.poll(660,null,100)
+  assert.equal(stairs.s.zone,'dock')
+})
+
+test('Rado · furniture, lake, ridge, parked hull and moving pedestrians occupy real cells',()=>{
+  const old={...newRun(),zone:'loft',x:10,y:6}
+  const upstairs=journey(book,restore(JSON.stringify(old),book))
+  assert(!upstairs.moveable(10,6)&&upstairs.moveable(upstairs.s.x,upstairs.s.y))
+  assert(!upstairs.moveable(4,4))
+  const g=journey(book)
+  assert(!g.moveable(3,19)&&!g.moveable(40,18)&&!g.moveable(26,18))
+  assert(g.moveable(3,18))
+  g.tick(1400)
+  const walker=g.sites().find(p=>p.walking)
+  assert(walker)
+  assert(!g.moveable(walker.x,walker.y)&&!g.moveable(walker.from,walker.y))
+  g.tick(360)
+  assert(g.moveable(walker.from,walker.y))
+  assert(!g.moveable(walker.x,walker.y))
+  const car=journey(book,{...newRun(),x:22,y:15,car:'mosquito',riding:true,sp:40})
+  assert(!car.moveable(32,25)&&!car.moveable(24,6)&&!car.moveable(45,30))
+  toArea(car,'dock');toArea(car,'parking');toArea(car,'town')
+  car.act('ride')
+  assert(car.canBoard()&&!car.moveable(car.s.park.x,car.s.park.y)&&!car.moveable(car.s.park.x-1,car.s.park.y))
+  assert(car.moveable(car.s.x,car.s.y))
+  car.act('ride');toArea(car,'hollow')
+  assert(!car.moveable(16,4))
+})
+
+test('Rado · quiet steps, hidden encounters, timed hits and escape never advance the story',()=>{
+  let saved
+  const g=journey(book,null,s=>saved=JSON.stringify(s),undefined,()=>0)
+  toArea(g,'world')
+  for(let i=0;i<8;i++)g.act('right')
+  assert.equal(g.ui.mode,'field')
+  g.act('right')
+  assert.equal(g.ui.fx.kind,'enter')
+  assert.equal(g.ui.round.id,'wandering-can')
+  g.act('ok');assert.deepEqual(g.ui.round.orders,[])
+  g.tick(580)
+  g.act('right');g.act('down');g.act('ok')
+  assert.equal(g.ui.inspect,true)
+  g.act('back');g.act('down');g.act('ok')
+  assert.equal(g.ui.fx.kind,'exit')
+  const x=g.s.x
+  g.act('right');g.tick(500)
+  assert.equal(g.s.x,x)
+  assert.equal(g.s.credits,0)
+  const again=journey(book,restore(saved,book),undefined,undefined,()=>0)
+  for(let i=0;i<9;i++)again.act('left')
+  assert.equal(again.ui.mode,'field')
+  again.act('right');settle(again)
+  assert(again.ui.round.wild)
+  again.act('ok');again.tick(274)
+  assert.equal(again.ui.round.hp,15)
+  again.act('ok');again.tick(1)
+  assert.equal(again.ui.round.hp,6)
+  again.tick(275);assert.equal(again.ui.fx.kind,'counter')
+  again.tick(590);assert.equal(again.s.hp[0],42)
+  again.act('ok');settle(again)
+  assert.equal(again.ui.mode,'victory')
+  again.act('ok');again.act('ok')
+  assert.equal(again.s.credits,0)
+  settle(again)
+  assert.equal(again.s.credits,6)
+  assert.equal(again.s.rank,0)
+  assert.deepEqual(again.s.done,[])
+  assert.deepEqual(again.s.cleared,[])
+})
+
+test('Rado · cave patrols, vehicle strikes and supply actions use the same turn clock',()=>{
+  for(const zone of ['cave','hollow']){
+    const g=journey(book,{...newRun(),x:10,y:8,zone,quiet:0,car:'mosquito',riding:true,sp:40},undefined,undefined,()=>0)
+    g.act('up');settle(g)
+    assert.equal(g.ui.round.id,zone==='cave'?'gold-ant':'bio-snail')
+    g.act('right');g.act('ok')
+    assert.equal(g.ui.fx.kind,'supply')
+    settle(g)
+    assert.equal(g.s.packs,2)
+    assert(g.s.sp<40)
+    g.act('ok')
+    assert.equal(g.ui.fx.kind,'pulse')
+    settle(g)
+    assert.equal(g.ui.round.hp,g.ui.round.max-15)
+  }
+})
+
+test('Rado · field commands use two columns and equipment changes the actual attack',()=>{
+  const g=journey(book,{...newRun(),zone:'town',x:20,y:23,flags:{gloves:true}})
+  const buttons=[]
+  buttons[4]={pressed:true}
+  const [open]=padActions({buttons,axes:[],mapping:'standard'})
+  assert.equal(open,'commands')
+  g.act(open);g.act('right');g.act('down');g.act('ok')
+  assert.equal(g.ui.mode,'gear')
+  assert.equal(g.attack(0),11)
+  g.act('ok');assert.equal(g.attack(0),9)
+  g.act('back');assert.equal(g.ui.cursor,5)
+  g.act('ok');g.act('ok');assert.equal(g.attack(0),11)
 })

@@ -44,7 +44,7 @@ export function interfacePainter(canvas,front,images,atlas,book,painter){
     }
   }
   const control=key=>({ok:pad?'A':'Z',back:pad?'B':'X',menu:pad?'Menu':'Esc',map:pad?'Y':'M',ride:pad?'X':'C',
-    routes:pad?'RB':'R',language:pad?'View':'L',sound:'V',move:pad?'LS':'WASD'})[key]
+    commands:pad?'LB':'Q',routes:pad?'RB':'R',language:pad?'View':'L',sound:'V',move:pad?'LS':'WASD'})[key]
   function hit(x,y,w,h,label,key,index){buttons.push({x,y,w,h,label,key,index})}
   function keycap(key,title,x,y,color=ivory){
     const cap=control(key),w=cap.length>1?9+cap.length*5.5:14
@@ -175,9 +175,10 @@ export function interfacePainter(canvas,front,images,atlas,book,painter){
     gradient(0,10,width+20,24,['#111c24e8','#101e26cb','#0d161b00'])
     rect(12,16,1.5,12,gold)
     text(name,20,22.5,12,ivory,'left',true)
-    gradient(466,10,174,24,['#101e2600','#101e26bd','#101e26b0'])
-    const right=keycap('map',tr('Map|地图'),490,21)
-    keycap('menu',tr('Menu|菜单'),right,21)
+    gradient(397,10,243,24,['#101e2600','#101e26bd','#101e26b0'])
+    const left=keycap('commands',tr('Commands|指令'),417,21)
+    const right=keycap('map',tr('Map|地图'),left,21)
+    keycap('menu',tr('System|系统'),right,21)
     const p=game.siteHere()
     if(p){
       const title=tr(p.name)
@@ -190,7 +191,7 @@ export function interfacePainter(canvas,front,images,atlas,book,painter){
       hit(320-w/2,y-13,w,26,title,'ok')
     }
     const x=keycap('move',tr('Move|移动'),14,341)
-    const end=keycap('ok',tr('Inspect|调查'),x,341)
+    const end=keycap('ok',tr(p?game.canTalk(p)?'Talk|交谈':'Inspect|调查':'Commands|指令'),x,341)
     const car=s.car?keycap('ride',tr(s.riding?'Exit|下车':'Board|上车'),end,341):end
     keycap('routes',tr('Roads|行车地图'),car,341)
     const stat='HP '+s.hp.join(' · ')+(s.car?(s.riding?'   SP '+s.sp:'   '+tr('Parked|停车')):'')
@@ -217,32 +218,140 @@ export function interfacePainter(canvas,front,images,atlas,book,painter){
     }
     keycap('back',tr('Close|关闭'),465,331)
   }
+  function gauge(x,y,w,value,max,color){
+    rect(x,y,w,4,'#050e14');rect(x,y,w*Math.min(1,value/max),4,color)
+    rect(x,y,w*Math.min(1,value/max),1,'#ffefc970')
+  }
+  function crew(){
+    const h=62+s.hp.length*49+(s.car?53:0)
+    frame(35,51,235,h)
+    text(tr('Party|队伍'),53,71,13,gold,'left',true)
+    text(s.credits+' G',252,71,12,gold,'right',true,mono)
+    s.hp.forEach((hp,i)=>{
+      const y=96+i*49
+      view.sprite(c,roles[i]+'-south',67,y+30,39)
+      text(tr(names[roles[i]]),90,y,12,ivory,'left',true)
+      text('Lv '+(s.rank+1),248,y,10,muted,'right',true,mono)
+      text('HP   '+hp+' / '+maxHp(s,i),90,y+15,10,teal,'left',true,mono)
+      text('ATK '+game.attack(i),248,y+15,10,ivory,'right',false,mono)
+      gauge(90,y+25,158,hp,maxHp(s,i),teal)
+    })
+    if(s.car){
+      const y=96+49*s.hp.length
+      view.sprite(c,s.car,65,y+24,26)
+      text(tr(names[s.car]),90,y,12,ivory,'left',true)
+      text(tr(s.riding?'Aboard|乘车中':'Parked|停放中'),248,y,10,muted,'right')
+      text('SP   '+s.sp+' / '+maxSp(s),90,y+15,10,gold,'left',true,mono)
+      gauge(90,y+25,158,s.sp,maxSp(s),gold)
+    }
+  }
+  function commands(){
+    rect(0,0,640,360,'#06101973')
+    crew()
+    frame(282,51,322,174)
+    text(tr('Field commands|行动指令'),301,72,14,gold,'left',true)
+    text(tr(game.area().region),586,72,10,muted,'right',false,face,150)
+    const selected=ui.mode==='commands'?ui.cursor:ui.commandCursor
+    game.commandItems().forEach((line,i)=>select(296+147*Math.floor(i/4),89+i%4*27,144,25,i,selected,tr(line)))
+    keycap('ok',tr('Choose|选择'),304,209)
+    keycap('back',tr('Close|关闭'),529,209)
+    if(ui.mode==='commands')return
+    buttons=[]
+    const title=tr(game.commandItems()[ui.commandCursor])
+    let rows=[],caption=''
+    if(ui.mode==='gear'){
+      rows=game.gear.map(([id,line])=>[tr(line),tr(!s.flags[id]?'Missing|未持有':game.equipped(id)?'On|已装备':'Bag|背包')])
+      caption=tr(game.gear[ui.cursor][2])+'   ·   '+tr('Equip or remove|穿戴或卸下')
+    }
+    if(ui.mode==='items'){
+      caption=tr('One pack restores everyone and the hull.|一份补给可恢复全队体力和战车装甲。')
+      rows=[[tr('Use supply|使用补给'),'× '+s.packs],[tr('Journal & keepsakes|手记与纪念品')]]
+    }
+    if(ui.mode==='vehicle'){
+      caption=s.car?tr(names[s.car])+'   ·   '+tr('Driver|驾驶员')+'  '+tr(names[roles[s.driver||0]]):tr('No vehicle yet.|还没有战车。')
+      rows=[[tr(game.commandItems()[2])],[tr('Call a tow|呼叫拖车')]]
+    }
+    if(ui.mode==='status'){
+      caption=tr('Hunter on foot|猎人步行时')+'   ·   '+tr('Gear bonuses|装备加成')
+    }
+    const y=139
+    frame(304,y,312,139)
+    text(title,322,y+21,13,gold,'left',true)
+    text(caption,322,y+41,10.5,muted,'left',false,face,273)
+    if(ui.mode==='status'){
+      game.gear.forEach(([id,line,bonus],i)=>{
+        text(tr(line),322,y+68+i*24,11,ivory)
+        text(game.equipped(id)?tr(bonus):tr('Unequipped|未装备'),596,y+68+i*24,10,game.equipped(id)?teal:muted,'right')
+      })
+    }
+    rows.forEach((r,i)=>select(317,y+54+i*28,286,26,i,ui.cursor,...r))
+    keycap('back',tr('Back|返回'),545,y+121)
+  }
   function battle(){
     const r=ui.round
-    frame(20,14,600,50)
-    text(tr(names[r.id])+'     '+r.hp+' / '+r.max+' HP',38,31,12,ivory,'left',true)
+    const fx=ui.fx
+    if(fx&&['enter','exit'].includes(fx.kind))return view.transition()
+    frame(16,13,219,51)
+    text(tr(names[r.id]),31,31,13,ivory,'left',true,face,115)
+    text(r.hp+' / '+r.max,219,31,10.4,ivory,'right',true,mono)
+    gauge(31,46,188,r.hp,r.max,'#e37b54')
+    frame(479,13,145,51)
     const round=r.hold?tr('Hold out|坚持')+'  '+r.turn+' / '+r.hold:tr('Turn|回合')+'  '+r.turn
-    text(round,599,31,12,gold,'right',true)
+    text(round,606,30,12,gold,'right',true)
+    text(tr(r.turn%3===0?'Heavy turn|强攻回合':r.wild?'Wild encounter|野外遭遇':r.marked?'Marked|已标记':'Encounter|遭遇'),606,47,10,r.turn%3===0?'#ff926f':muted,'right')
+    if(ui.mode!=='battle'){
+      frame(110,259,420,80)
+      const line=ui.mode==='defeat'?'Regroup|重整队伍':r.hold?'A red light fills the cave.|红光照亮了洞窟。':r.wild?'Victory|胜利':'Victory   ·   +1 rank   ·   20 G|胜利   ·   等级 +1   ·   20 G'
+      text(tr(line)+(ui.mode==='victory'&&r.wild?'   ·   +'+(r.power+2)+' G':''),320,284,15,gold,'center',true)
+      keycap('ok',tr('Continue|继续'),285,316)
+      return
+    }
+    const active=fx?.actor??game.active()[r.orders.length]
+    const actions=[game.driving(active)?'Pulse|脉冲':'Attack|攻击','Guard|防御',
+      ['Mark|标记',s.riding?'Repair|修复':'Tend|照料','Rally|鼓舞'][active],'Supply|补给','Examine|观察','Flee|逃跑']
+    const tips=[game.driving(active)?'Hull pulse|战车脉冲':'Arc strike|弧光斩','Reduce party damage|全队减伤',
+      ['Mark for +35% damage|标记后伤害提升 35%',s.riding?'Restore 15 SP|恢复 15 SP':'Restore 7 HP|恢复 7 HP','Boost party damage|提高全队攻击'][active],
+      'Party HP +24|全员体力 +24','Study this opponent|观察敌人','Leave without a reward|脱离战斗，无奖励']
+    frame(16,251,206,97)
+    s.hp.forEach((hp,i)=>{
+      const y=269+i*18
+      text(tr(names[roles[i]]),31,y,11,active===i?gold:ivory,'left',true)
+      text('HP '+hp+'/'+maxHp(s,i),126,y,10,hp?teal:'#ff996c','right',false,mono)
+      gauge(135,y-2,70,hp,maxHp(s,i),teal)
+    })
+    if(s.riding){
+      text(tr(names[s.car]),31,327,10.5,gold)
+      text('SP '+s.sp+'/'+maxSp(s),126,327,10,gold,'right',false,mono)
+      gauge(135,325,70,s.sp,maxSp(s),gold)
+    }
+    if(fx){
+      const lines={slash:'Arc strike|弧光斩',guard:'Guard|防御',supply:'Supply|补给',pulse:'Hull pulse|战车脉冲',mark:'Mark|标记',rally:'Rally|鼓舞',mend:s.riding?'Repair|修复':'Tend|照料',counter:'Counterattack|反击'}
+      frame(230,251,394,97)
+      text(tr(names[fx.kind==='counter'?r.id:roles[active]]),255,278,12,gold,'left',true)
+      text(tr(lines[fx.kind]),255,310,17,ivory,'left',true)
+      if(fx.hurt||fx.damage)text('−'+(fx.hurt||fx.damage),598,310,20,'#ffd189','right',true,mono)
+      return
+    }
+    frame(230,251,231,97)
+    actions.forEach((line,i)=>select(241+105*Math.floor(i/3),261+i%3*26,104,25,i,ui.cursor,
+      tr(line)+(i===3?' ×'+s.packs:''),'',11.4))
+    frame(469,251,155,97)
+    text(tr(tips[ui.cursor]),481,270,10.8,gold,'left',true,face,130)
     if(r.log.length){
       const [hit,victim,hurt,armor]=r.log
-      text(tr('Dealt|造成')+' '+hit+'   ·   '+tr(names[roles[victim]])+'  −'+hurt+' HP   −'+armor+' SP',38,49,10,muted)
+      text(tr('Dealt|造成')+' '+hit+'  ·  '+tr(names[roles[victim]]),481,291,9.8,ivory,'left',false,face,128)
+      text('−'+hurt+' HP    −'+armor+' SP',481,305,9.8,muted)
     }
-    if(r.turn%3===0)text(tr('Heavy turn|强攻回合'),599,49,10,'#ff8861','right')
-    frame(20,254,600,92)
-    if(ui.mode!=='battle'){
-      text(tr(ui.mode==='defeat'?'Regroup outside|返回遭遇地点':r.hold?'A red light fills the cave.|红光照亮了洞窟。':'Victory   ·   +1 rank   ·   20 G|胜利   ·   等级 +1   ·   20 G'),42,284,15,gold,'left',true)
-      keycap('ok',tr('Continue|继续'),42,321);return
+    if(r.orders.length)keycap('back',tr('Undo order|撤销指令'),481,330)
+    else keycap('ok',tr('Confirm|确认'),481,330)
+    if(ui.inspect){
+      buttons=[]
+      frame(185,92,270,122)
+      text(tr(names[r.id]),204,114,14,gold,'left',true)
+      text(tr('Power|威力')+' '+r.power+'     '+tr('Heavy|强攻')+' '+2*r.power,204,138,11.5)
+      text(tr(r.hold?'Survive until help arrives.|坚持到援助抵达。':'Heavy hit every third turn.|每三回合一次强攻。'),204,158,11.5)
+      keycap('back',tr('Close|关闭'),204,190)
     }
-    const active=game.active()[r.orders.length]
-    const commands=[s.riding&&active===(s.driver||0)&&s.sp?'Drive|冲击':'Attack|攻击','Guard|防御',
-      ['Scout|标记',s.riding?'Repair|修复':'Tend|照料','Rally|鼓舞'][active],'Supply|补给']
-    const tips=['Strike once|普通攻击','Reduce incoming damage|全队减伤',
-      ['Mark foe for +35% damage|标记后全队伤害提升 35%',s.riding?'Restore 15 SP|恢复 15 SP':'Restore 7 HP|恢复 7 HP','Boost the party|提高全队攻击'][active],
-      'Restore 24 HP to the party|全队恢复 24 HP']
-    text(tr(names[roles[active]])+'    '+s.hp[active]+' HP'+(s.riding?'    '+s.sp+' SP':''),39,275,12,teal,'left',true)
-    text(tr(tips[ui.cursor]),594,275,11,muted,'right')
-    commands.forEach((line,i)=>select(35+i*144,291,142,28,i,ui.cursor,tr(line)+(i===3?' ×'+s.packs:'')))
-    keycap('back',tr('Undo|撤销指令'),530,332)
   }
   function play(){
     view.field(time)
@@ -257,6 +366,13 @@ export function interfacePainter(canvas,front,images,atlas,book,painter){
         const stats=s.hp.map((v,i)=>tr(names[roles[i]])+' '+v+'/'+maxHp(s,i)).join('   ')
         return list(tr(region),game.menuItems().map(([,v])=>[tr(v)]),ui.cursor,
           stats+(s.car?'   '+tr(names[s.car])+' '+s.sp+'/'+maxSp(s):'')+'   ·   '+s.credits+' G  ·  '+tr('Supply|补给')+' ×'+s.packs,370,26)
+      }
+      case 'commands':case 'items':case 'gear':case 'status':case 'vehicle':return commands()
+      case 'purchase':{
+        const row=ui.shop.rows[ui.shop.index]
+        const cost=(row.cost<0?'+':'−')+Math.abs(row.cost)+' G'
+        return list(tr(ui.shop.p.name),[[tr(row.cost<0?'Sell|确认卖出':'Confirm|确认交易'),cost],[tr('Cancel|取消')]],ui.cursor,
+          tr(row.label)+'     '+s.credits+' G   →   '+(s.credits-row.cost)+' G',391,31)
       }
       case 'choice':return list(tr(ui.event.question||'Your answer|你的回答'),ui.event.options.map(o=>[tr(o.label)]),ui.cursor,'',407,32)
       case 'shop':{
