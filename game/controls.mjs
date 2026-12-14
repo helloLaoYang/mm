@@ -4,7 +4,7 @@ export const keys = {
   KeyS:'down', ArrowDown:'down', KeyD:'right', ArrowRight:'right',
   KeyZ:'ok', Enter:'ok', Space:'ok', KeyE:'ok',
   KeyX:'back', Backspace:'back', Escape:'menu', KeyC:'ride',
-  KeyM:'map', KeyL:'language', KeyV:'sound'
+  KeyR:'routes', KeyM:'map', KeyL:'language', KeyV:'sound'
 }
 export const vectors = {up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]}
 
@@ -18,7 +18,7 @@ export function padActions(pad) {
   else if (Math.max(Math.abs(x),Math.abs(y)) > 0.45) {
     actions.push(Math.abs(x)>Math.abs(y) ? (x<0?'left':'right') : (y<0?'up':'down'))
   }
-  for (const [i,action] of [[9,'menu'],[8,'language'],[1,'back'],[3,'map'],[2,'ride'],[0,'ok']]) {
+  for (const [i,action] of [[5,'routes'],[9,'menu'],[8,'language'],[1,'back'],[3,'map'],[2,'ride'],[0,'ok']]) {
     if (pressed(i)) actions.push(action)
   }
   return actions

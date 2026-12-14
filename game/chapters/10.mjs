@@ -22,7 +22,7 @@ title:'Monday|星期一',region:'Audrey · Lower river|奥黛丽 · 下游村落
   },
   extras:[cache('honey',15,24,'A crate smells of beeswax. The address is Jo’s.|一只散着蜂蜡气味的箱子，收件人是乔。'),encounter('frog',38,9,'frogman',86,13)],
   steps:[
-    {at:'mail',needs:['noahDown','convoy'],goal:'Try the mail van radio|借邮车的电台联络村子',
+    {at:'mail',needs:['noahDown'],goal:'Try the mail van radio|借邮车的电台联络村子',
       talk:[['postwoman','Two miles on a good day. Try twice. Somebody at the quarry can pass it on.|天气好能传两英里。试两次，采石场有人能帮忙转达。']],
       question:'Which station can hear us first?|先联系哪一站？',
       options:[{label:'Call the tower directly|直接呼叫塔顶旅馆',retry:'Static. The hotel is far outside our range.|只有杂音。旅馆太远了。'},{label:'Call the quarry|呼叫采石场'}],
@@ -35,7 +35,7 @@ title:'Monday|星期一',region:'Audrey · Lower river|奥黛丽 · 下游村落
       talk:[['caretaker','Thirty hours of water. My boy got back just in time to see me take a bath in the street.|水流了三十小时。我儿子正赶上看我在街上洗澡。'],
         ['mechanic','Give me the old meter and the bill. I’ll ask my father why it kept charging you all night.|水表和账单给我。我去问问父亲，凭什么收了你们一整夜的钱。']],
       give:['meterFound','meterCargo','drained'],record:'Meter and bill entrusted to Kit.|旧水表和账单交给了基特。'},
-    {at:'hall',goal:'Hear both sides at the meeting|去议事厅听听两方的意见',
+    {at:'hall',needs:['drained'],goal:'Hear both sides at the meeting|去议事厅听听两方的意见',
       talk:[['millhand','Reopen the mill and we can afford a new pump.|工厂复工，我们就买得起新水泵。','Laundryman|洗衣店主'],
         ['witness','I spent nineteen years in that mill. Look at the sediment in this jar.|我在那儿干了十九年。看看这罐河底的沉积物。','His mother|店主的母亲'],
         ['caretaker','We’ll try a roster for eight weeks. Tuesdays, the laundry goes first. Here’s the rest of your fee.|先试八周轮值，周二让洗衣店优先。给，这是尾款。']],
@@ -46,7 +46,7 @@ title:'Monday|星期一',region:'Audrey · Lower river|奥黛丽 · 下游村落
         {label:'Deliver soap · 3 supplies|运送肥皂 · 补给三份',packs:3,give:['soapRun']}],
       after:[['','Two mill hands and a soap seller got the pumps going again. We spent six weeks carrying freight.|两名老工人和一位卖肥皂的姑娘让泵站恢复了运转。我们在河谷跑了六周货运。']],
       car:'r-wolf',give:['pumps'],record:'Pump house reopened · red vehicle recovered|泵房重开 · 找回红狼号'},
-    {at:'piano',needs:['pumps','honey'],goal:'Meet Jo at the piano|到钢琴旁找乔',
+    {at:'piano',prior:4,needs:['pumps','honey'],goal:'Meet Jo at the piano|到钢琴旁找乔',
       talk:[['sister','Three cases of honey in Audrey. And the bath arrived. No feet.|奥黛丽有三箱蜂蜜。浴缸到了。没脚。','Card from Sis|姐姐的明信片'],
         ['soldier','I’ve got the first bars of Nell’s tune. One round?|我学会了内尔那首曲子的开头。来一局？'],['hunter','Best of three.|三局两胜。']],
       give:['missingFeet'],record:'The bath made it home without its feet.|浴缸运到了家，还差四只脚。'}

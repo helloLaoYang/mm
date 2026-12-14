@@ -47,7 +47,7 @@ title:'The Way Back|回家的路',region:'Ferry · School · Home|渡口 · 学�
       options:[{label:'Erase one driver’s account|擦掉一位司机的记录',retry:'Pip grips the chalk. “One of them is my dad.”|皮普攥着粉笔。「其中一个人是我爸爸。」'},
         {label:'Draw the bend in the river|画出河道拐弯的地方',after:[['pip','Both of them told the truth! Take this copy of my map.|两个人说的都是真的！这份地图送你。']]}],
       give:['hillMap'],record:'The river bends around the hill. Both drivers were right.|河道绕过山丘，两位司机都没说错。'},
-    {at:'estate',needs:['missingFeet','meterCargo'],prop:'paw',goal:'Meet Kit at the Uriu house|到乌留家见基特',
+    {at:'estate',needs:['joShow','missingFeet','meterCargo'],prop:'paw',goal:'Meet Kit at the Uriu house|到乌留家见基特',
       talk:[['mechanic','The meter and the bills are on the table. I asked Dad to give me the part of the business that loses money. The whole valley.|水表和账单都摆上桌了。我跟父亲要了最赔钱的生意。整条河谷。'],
         ['mechanic','Four brass lion feet for your sister. How are you fixed for Thursdays?|给你姐姐，四只黄铜狮爪脚。你每周四有空吗？']],
       take:['meterCargo'],give:['feetFound','feetCargo','thursdays'],record:'Kit kept the meter. Four brass feet for home.|基特留下了水表。我带回四只黄铜脚。'},

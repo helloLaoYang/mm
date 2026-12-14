@@ -25,6 +25,13 @@ export const travel = (s, kind) => !['water','rock','wall'].includes(kind) && !(
 
 // Each patch is a center and two radii. Later patches can cut a crossing through water.
 export function landscape(chapter,flags) {
+  if(chapter.walk){
+    const grid=Array.from({length:chapter.height||rows},()=>Array(chapter.width||columns).fill('wall'))
+    for(const [left,top,right,bottom] of chapter.walk){
+      for(let y=top;y<=bottom;y++)grid[y].fill('floor',left,right+1)
+    }
+    return grid
+  }
   const grid=Array.from({length:rows},()=>Array(columns).fill(chapter.ground||'grass'))
   for(const [kind,x,y,rx,ry,requires] of chapter.patches){
     if(requires && !flags[requires]) continue
@@ -42,67 +49,100 @@ export function landscape(chapter,flags) {
   return grid
 }
 
-export function newRun() {
-  return {version:1,chapter:0,step:0,face:'south',hp:[46],sp:0,rank:0,credits:0,packs:3,
-    car:null,riding:false,park:null,flags:{},cleared:[],journal:[],finished:false}
+
+export function newRun(){
+  return {version:2,chapter:0,zone:'world',face:'south',hp:[46],sp:0,rank:0,credits:0,packs:3,
+    car:null,riding:false,park:null,flags:{},cleared:[],done:[],regions:{},journal:[],finished:false,stored:0}
 }
-export function restore(raw,book) {
-  try {
-    const s=JSON.parse(raw), c=book[s.chapter]
-    if(s.version===1 && c?.steps[s.step] && (s.side===undefined||c.detour?.[s.side]) && Number.isInteger(s.x) && Number.isInteger(s.y) &&
-      s.x>=0 && s.y>=0 && s.x<columns && s.y<rows &&
-      Array.isArray(s.hp) && s.hp.length>=1 && s.hp.length<=3 && s.hp.every(Number.isFinite) &&
-      s.flags && Array.isArray(s.cleared) && Array.isArray(s.journal) &&
-      (!s.car || names[s.car] && (s.riding || s.park))){
-      if(s.finished && book[s.chapter+1]){
-        s.finished=false
-        s.boundary=true
-      }
-      return s
+export const locationOf=(c,zone)=>zone==='world'?c:c?.zones?.[zone]
+export function restore(raw,book){
+  try{
+    const s=JSON.parse(raw),c=book[s.chapter]
+    if(!c||(s.version===1&&!c.steps[s.step])||(s.side!==undefined&&!c.detour?.[s.side]))return null
+    if(s.version===1){
+      // A legacy save had a single ordered route. Preserve completed events when opening the roads.
+      s.version=2;s.zone='world';s.regions={};s.stored=0
+      for(let i=0;i<s.chapter;i++)s.regions[i]={done:book[i].steps.map((_,j)=>j),cleared:book[i].extras.map(e=>e.id)}
+      s.done=c.steps.map((_,j)=>j).slice(0,s.step+(s.boundary||s.finished?1:0))
+      delete s.step
+      if(s.park)s.park.zone='world'
+      if(!s.chapter&&!travel(s,landscape(c,s.flags)[s.y]?.[s.x]))[s.x,s.y]=c.start
     }
-  }catch{ /* A truncated local save must not prevent startup. */ }
-  return null
+    if(!Object.values(directions).some(d=>d[2]===s.face))return null
+    const area=locationOf(c,s.zone)
+    const inside=(a,p)=>a && Number.isInteger(p.x)&&Number.isInteger(p.y)&&p.x>=0&&p.y>=0&&p.x<(a.width||columns)&&p.y<(a.height||rows)
+    const progress=(d,r)=>r&&Array.isArray(r.done)&&r.done.every(i=>Number.isInteger(i)&&d?.steps[i])&&Array.isArray(r.cleared)
+    if(s.version!==2||!inside(area,s)||s.homecoming&&!c.homecoming||!progress(c,s)||!s.regions||!Object.entries(s.regions).every(([i,r])=>book[i]&&progress(book[i],r))||
+       !Array.isArray(s.hp)||!s.hp.length||s.hp.length>3||!s.hp.every(Number.isFinite)||
+       ![s.rank,s.packs,s.credits,s.sp,s.stored].every(v=>Number.isInteger(v)&&v>=0)||!s.flags||typeof s.flags!=='object'||
+       !Array.isArray(s.journal)||!s.journal.every(line=>typeof line==='string'&&line.includes('|'))||
+       s.car&&(!Object.hasOwn(names,s.car)||!s.riding&&!inside(locationOf(c,s.park?.zone),s.park)))return null
+    if(s.finished&&!s.homecoming&&book[s.chapter+1]){s.finished=false;s.boundary=true}
+    return s
+  }catch{return null}
 }
 
-export function journey(book, saved, save=()=>{}) {
-  const s=saved || newRun()
+export function journey(book,saved,save=()=>{},panel){
+  const s=saved||newRun()
   const ui={mode:'field',cursor:0,note:'',pages:[],round:null,trail:[],delta:0}
   let grid
   const chapter=()=>book[s.chapter]
-  const step=()=>s.side===undefined?chapter().steps[s.step]:chapter().detour[s.side]
-  const remaining=()=>step().collect?.filter(id=>!s.flags[id]) || []
-  const target=()=>chapter().sites[remaining()[0]||step().at]
-  const ground=(x,y)=>grid[y]?.[x] || 'wall'
-  const pending=()=>chapter().extras.filter(p=>!s.cleared.includes(p.id))
-  const adjacent=p=>distance(s,p)<=1
-  const siteHere=()=>[target(),...pending(),...Object.values(chapter().sites)].find(adjacent)
-  const canBoard=()=>s.park && adjacent(s.park)
-  const moveable=(x,y)=>travel(s,ground(x,y))
-  function notice(message){ui.note=message;ui.delta++}
-  function screen(mode){ui.mode=mode;ui.cursor=0;notice('')}
-  function rest(){
-    s.hp=s.hp.map((_,i)=>maxHp(s,i))
-    if(s.car)s.sp=maxSp(s)
+  const area=()=>locationOf(chapter(),s.zone)
+  const remaining=stop=>stop.collect.filter(id=>!s.flags[id])
+  const ground=(x,y)=>grid[y]?.[x]||'wall'
+  const pending=()=>area().extras.filter(p=>!s.cleared.includes(p.id))
+  const visible=p=>!p.until||!s.flags[p.until]
+  const sites=()=>Object.values(area().sites).filter(visible)
+  const canBoard=()=>s.park?.zone===s.zone&&distance(s,s.park)<=1
+  const moveable=(x,y)=>travel(s,ground(x,y))&&!(area().walk&&sites().some(p=>p.actor&&p.x===x&&p.y===y))
+  function siteHere(){
+    const [dx,dy]=Object.values(directions).find(d=>d[2]===s.face)
+    const nearby=[...pending(),...sites()].filter(p=>distance(s,p)<=1)
+    return nearby.find(p=>p.x===s.x+dx&&p.y===s.y+dy)||nearby.find(p=>!distance(s,p))||nearby[0]
   }
+  function notice(message){ui.note=message;ui.delta++}
+  function screen(mode){ui.mode=mode;ui.cursor=0;notice('');if(mode==='field')delete ui.event}
+  function heal(){s.hp=s.hp.map((_,i)=>maxHp(s,i))}
+  function rest(){heal();if(s.car)s.sp=maxSp(s)}
   function spawn(x,y){
     s.x=x;s.y=y;s.face='south';ui.trail=[]
-    if(s.car&&!s.riding)s.park={x,y}
+    if(s.car&&!s.riding)s.park={x,y,zone:s.zone}
   }
-  function arrive(){
-    s.step=0;s.cleared=[]
-    grid=landscape(chapter(),s.flags)
-    spawn(...chapter().start)
-    rest()
+  function enter(zone,x,y){
+    const dest=locationOf(chapter(),zone)
+    if(s.riding&&dest.vehicles===false)return notice('Leave the vehicle outside.|车辆需停在外面。')
+    s.zone=zone;s.x=x;s.y=y;ui.trail=[]
+    grid=landscape(area(),s.flags)
     screen('field')
+    save(s)
+  }
+  function travelTo(index){
+    if(index===s.chapter)return screen('field')
+    s.regions[s.chapter]={done:s.done,cleared:s.cleared}
+    if(s.side!==undefined)s.regions[s.chapter].side=s.side
+    delete s.side;delete s.boundary
+    s.chapter=index;s.zone='world'
+    const past=s.regions[index]
+    s.done=past?.done||[];s.cleared=past?.cleared||[]
+    if(past?.side!==undefined)s.side=past.side
+    delete s.regions[index]
+    grid=landscape(area(),s.flags)
+    spawn(...chapter().start)
+    screen('field');save(s)
+  }
+  function start(){
+    const [zone,x,y]=chapter().opening||['world',...chapter().start]
+    s.zone=zone;spawn(x,y);grid=landscape(area(),s.flags);screen('field')
+    s.journal.push('Six in the morning. Sis handed me my goggles, both lenses clean.|清晨六点。姐姐把护目镜递给我，两块镜片都擦过了。')
   }
   if(saved){
-    grid=landscape(chapter(),s.flags)
+    grid=landscape(area(),s.flags)
     if(s.finished)screen('ending')
     else if(s.boundary)screen('chapter')
-  }else arrive()
+  }else start()
   function dialogue(pages,then){
     if(!pages?.length)return then()
-    ui.pages=pages.slice()
+    ui.pages=pages.filter(page=>!page[3]||!s.flags[page[3]])
     ui.next=then
     screen('talk')
   }
@@ -121,23 +161,23 @@ export function journey(book, saved, save=()=>{}) {
     if(effect.rest)rest()
     if(effect.warp)spawn(...effect.warp)
     if(effect.record)s.journal.push(effect.record)
-    grid=landscape(chapter(),s.flags)
+    grid=landscape(area(),s.flags)
   }
+
   function conclude(stop,answer){
-    apply(answer)
-    apply(stop)
-    if(s.side!==undefined){
+    apply(answer);apply(stop)
+    screen('field')
+    if(answer?.homecoming){
+      s.finished=true;s.homecoming=true;screen('ending')
+    }else if(s.side!==undefined){
       if(++s.side===chapter().detour.length)delete s.side
-      screen('field')
-    } else if(s.step+1<chapter().steps.length){
-      s.step++
-      screen('field')
-    } else if(s.chapter+1<book.length){
-      s.boundary=true
-      screen('chapter')
-    } else {
-      s.finished=true
-      screen('ending')
+    }else{
+      const index=chapter().steps.indexOf(stop)
+      s.done.push(index)
+      if(index===chapter().steps.length-1){
+        if(book[s.chapter+1]){s.boundary=true;screen('chapter')}
+        else{s.finished=true;screen('ending')}
+      }
     }
     save(s)
   }
@@ -159,27 +199,98 @@ export function journey(book, saved, save=()=>{}) {
     if(stop.enemy)fight(stop.enemy,finish)
     else finish()
   }
+
+  function offer(p){
+    const rows=[]
+    const add=(label,cost,accept)=>rows.push({label,cost,accept})
+    const buy=(label,cost,count)=>add(label,cost,()=>{s.packs+=count;return 'Packed.|已装入背包。'})
+    const store=p.service
+    if(store==='save')return panel?.('save')
+    if(store==='level')return notice('Rank '+(s.rank+1)+' · HP '+s.hp[0]+'/'+maxHp(s,0)+'|等级 '+(s.rank+1)+' · 生命 '+s.hp[0]+'/'+maxHp(s,0))
+    if(store==='sleep'||store==='clinic')return dialogue([[p.actor,p.hint]],()=>{heal();screen('field');save(s);notice('Health restored.|体力已恢复。')})
+    const inBay=s.car&&(s.riding||s.park?.zone==='dock')
+    if(store==='repair'){
+      if(!inBay)return dialogue([['father','The ramp’s clear if you ever need it. No charge.|工位给你空着。来了不用付钱。']],()=>screen('field'))
+      return dialogue([['father','This once. And wipe your boots before you go upstairs.|就这一次。上楼前把靴子擦干净。']],()=>{s.sp=maxSp(s);screen('field');save(s);notice('Armor restored.|装甲已补满。')})
+    }
+    if(store==='rental'){
+      if(!s.flags.stranded||s.car)return dialogue([[p.actor,p.hint]],()=>screen('field'))
+      add('Relief loan · return on recovery|代步车 · 找回原车时归还',0,()=>{apply({car:'wild-buggy'});return 'Loan recorded.|已登记借用。'})
+    }
+    if(store==='goods'||store==='kiosk'){
+      buy('Buy one supply|购买一份补给',10,1)
+      if(store==='goods'){
+        buy('Trail bundle · three supplies|旅行包 · 三份补给',25,3)
+        add('Sell one supply|卖出一份补给',-5,()=>{if(!s.packs)return false;s.packs--;return 'Sold.|已售出。'})
+      }
+    }
+    if(store==='gear'){
+      for(const [flag,label,cost] of [['gloves','Work gloves · +2 attack on foot|帆布手套 · 步行攻击 +2',15],['boots','Boots · −2 incoming on foot|工装靴 · 步行受伤 −2',20]]){
+        if(!s.flags[flag])add(label,cost,()=>{s.flags[flag]=true;return 'Equipped.|已穿戴。'})
+        else add(flag==='gloves'?'Sell gloves|卖出手套':'Sell boots|卖出工装靴',-Math.floor(cost/2),()=>{delete s.flags[flag];return 'Sold.|已售出。'})
+      }
+    }
+    if(store==='stash'){
+      add('Deposit one supply|存入一份补给',0,()=>{if(!s.packs)return false;s.packs--;s.stored++})
+      add('Withdraw one supply|取出一份补给',0,()=>{if(!s.stored)return false;s.stored--;s.packs++})
+    }
+    if(store==='service'){
+      if(!inBay)return notice('The bay is empty.|工位上没有车。')
+      if(s.sp<maxSp(s))add('Refill armor|补满装甲',5,()=>{s.sp=maxSp(s);return 'Full.|已补满。'})
+      buy('Road supply|路上补给',10,1)
+    }
+    const sleep=()=>{heal();return 'Rested.|休息好了。'}
+    if(store==='lodge'){
+      add('Bunk · full HP|通铺 · 体力全满',4,sleep)
+      add('Single · full HP and a lunch|单间 · 满体力和一份便当',10,()=>{s.packs++;return sleep()})
+      add('Suite · full HP and two lunches|套房 · 满体力和两份便当',16,()=>{s.packs+=2;return sleep()})
+    }
+    if(store==='massage')add('Massage · restore 12 HP|按摩 · 恢复 12 体力',2,()=>{s.hp[0]=Math.min(maxHp(s,0),s.hp[0]+12);return 'Much better.|舒服多了。'})
+    ui.shop={p,rows};screen('shop')
+  }
+  function trade(){
+    const {p,rows}=ui.shop
+    const row=rows[ui.cursor]
+    if(!row)return screen('field')
+    if(row.cost>0&&s.credits-row.cost<(s.flags.schoolFund?530:0))return notice(s.flags.schoolFund?'530 G is reserved for school.|学校的 530 G 已留出。':'Not enough gold.|金币不足。')
+    const result=row.accept()
+    if(result===false)return notice('Nothing to transfer.|没有可用的物品。')
+    s.credits-=row.cost
+    const cursor=ui.cursor
+    if(['rental','lodge','massage','gear'].includes(p.service))screen('field')
+    else{offer(p);ui.cursor=Math.min(cursor,ui.shop.rows.length-1)}
+    notice(result||'Stored ×'+s.stored+'|已寄存 ×'+s.stored)
+    save(s)
+  }
+  // The place the player chooses determines the event. Only actual story dependencies apply.
   function interact(){
     const p=siteHere()
-    if(!p)return notice('Move beside a person or a marked door.|请靠近人物或标记的入口。')
-    const terminal=remaining().find(id=>chapter().sites[id]===p)
-    if(terminal){
-      return dialogue([['',p.hint]],()=>{
-        s.flags[terminal]=true
-        if(!remaining().length)return playStop(step())
-        screen('field')
-        const progress=step().collect.length-remaining().length
-        notice('Terminals '+progress+' / '+step().collect.length+'|已找到终端 '+progress+' / '+step().collect.length)
-        save(s)
-      })
+    if(!p)return notice('No one in reach.|附近没有可以交谈的人。')
+    if(p.to)return enter(p.to,...p.at)
+    if(p.scene){
+      ui.event=p.scene
+      return dialogue(p.scene.talk,()=>screen('choice'))
     }
-    if(p===target()){
-      const stop=step()
-      if(stop.drive && !s.riding)return notice('Bring your vehicle. Press Board beside it.|先回到车旁上车，再来这里。')
-      if(stop.walk && s.riding)return notice('Leave the vehicle here and continue on foot.|请停车，步行交谈。')
-      if(stop.needs?.some(key=>!s.flags[key]))return notice('Check the log for a missing delivery.|请核对行车记录中的物品。')
+    const matches=event=>(event.zone||'world')===s.zone&&
+      (area().sites[event.at]===p&&!event.collect||event.collect?.some(id=>area().sites[id]===p&&!s.flags[id]))
+    const event=chapter().steps.find((event,i)=>!s.done.includes(i)&&matches(event)&&visible(event)&&
+      (event.prior===undefined||s.done.includes(event.prior))&&!event.needs?.some(key=>!s.flags[key]))
+    const stop=s.side===undefined?event:chapter().detour[s.side]
+    if(stop&&matches(stop)){
+      if(stop.drive&&!s.riding)return notice('Vehicles only.|这里只允许车辆通行。')
+      if(stop.walk&&s.riding)return notice('On foot only.|这里需要步行。')
+      if(stop.collect){
+        const id=remaining(stop).find(key=>area().sites[key]===p)
+        return dialogue([['',p.hint]],()=>{
+          s.flags[id]=true
+          if(!remaining(stop).length)return playStop(stop)
+          screen('field');save(s)
+        })
+      }
+      if(stop.options)ui.event=stop
       return dialogue(stop.talk,()=>stop.options?screen('choice'):playStop(stop))
     }
+    if(p.service)return offer(p)
     if(p.id) {
       const collect=()=>{
         s.cleared.push(p.id)
@@ -191,12 +302,13 @@ export function journey(book, saved, save=()=>{}) {
       if(p.enemy)return fight(p.enemy,collect)
       return dialogue(p.talk,collect)
     }
-    dialogue([[p.actor||'',p.hint||p.name]],()=>screen('field'))
+    const hint=p.afterFlag&&s.flags[p.afterFlag]?p.later:p.hint
+    dialogue([[p.actor||'',hint||p.name]],()=>screen('field'))
   }
   function board(){
     if(!s.car)return notice('No vehicle yet.|还没有战车。')
     if(s.riding){
-      s.riding=false;s.park={x:s.x,y:s.y}
+      s.riding=false;s.park={x:s.x,y:s.y,zone:s.zone}
       notice('Parked. Your vehicle is marked on the map.|已停车，地图上可查看车辆位置。')
     }else{
       if(!canBoard())return notice('Go back to the parked vehicle or call a tow from the menu.|回到停车点或在菜单中呼叫拖车。')
@@ -214,7 +326,7 @@ export function journey(book, saved, save=()=>{}) {
       if(t==='trees'||t==='stairs')notice('Only on foot.|这里需要下车步行。')
       return
     }
-    if(distance(s,target())===0)ui.note=''
+    ui.note=''
     ui.trail.unshift({x:s.x,y:s.y,face})
     ui.trail.length=Math.min(ui.trail.length,4)
     s.x+=dx;s.y+=dy
@@ -237,7 +349,7 @@ export function journey(book, saved, save=()=>{}) {
     let damage=0, guard=false, rally=false
     for(const [j,c] of r.orders.entries()){
       const actor=living[j]
-      const strike=9+2*s.rank+(actor===2?5:0)+(actor===(s.driver||0)&&s.riding&&s.sp>0?6:0)
+      const strike=9+2*s.rank+(!s.riding&&s.flags.gloves&&actor===0?2:0)+(actor===2?5:0)+(actor===(s.driver||0)&&s.riding&&s.sp>0?6:0)
       if(c===0)damage+=strike
       if(c===1)guard=true
       if(c===2){
@@ -259,6 +371,7 @@ export function journey(book, saved, save=()=>{}) {
     let incoming=r.hp ? r.power*(r.turn%3===0?2:1) : 0
     if(guard)incoming=Math.ceil(incoming/3)
     const victim=living[(r.turn-1)%living.length]
+    if(!s.riding&&s.flags.boots&&victim===0)incoming=Math.max(0,incoming-2)
     const absorbed=s.riding?Math.min(s.sp,incoming):0
     s.sp-=absorbed
     s.hp[victim]=Math.max(0,s.hp[victim]-incoming+absorbed)
@@ -268,24 +381,27 @@ export function journey(book, saved, save=()=>{}) {
     if(!r.hp || r.hold && r.turn>=r.hold)return screen('victory')
     r.turn++
   }
-  function advance(){
-    if(s.chapter+1>=book.length)return
-    delete s.boundary
-    s.chapter++;arrive();save(s)
-  }
+
+  const menuItems=()=>[
+    ['resume','Resume|继续游戏'],['heal','Use one supply · HP & SP|使用补给 · 恢复体力和装甲'],
+    ['tow','Call a tow|呼叫拖车'],...(s.chapter?[['buy','Buy a supply · 30 G|购买补给 · 30 G']]:[]),
+    ['routes','Road map|行车地图'],['save','Save record|保存记录'],['load','Load record|载入记录'],
+    ['settings','Settings|设置'],['title','Title screen|返回标题']
+  ]
   function menu(){
-    if(ui.cursor===0)screen('field')
-    else if(ui.cursor===1){
+    const key=menuItems()[ui.cursor][0]
+    if(key==='resume')screen('field')
+    else if(key==='heal'){
       if(!s.packs)return notice('No supplies left.|没有补给了。')
       s.packs--;rest();screen('field');notice('Crew and hull restored.|全员与装甲已恢复。');save(s)
-    }else if(ui.cursor===2){
-      if(!s.car || s.riding || !travel({riding:true},ground(s.x,s.y)))return notice('Stand on open ground away from your vehicle.|请下车并站到开阔地带。')
-      s.park={x:s.x,y:s.y};screen('field');notice('Tow complete.|拖车已送达。');save(s)
-    }else if(ui.cursor===3){
+    }else if(key==='tow'){
+      if(!s.car||s.riding||area().vehicles===false||!travel({riding:true},ground(s.x,s.y)))return notice('A tow needs open ground and a parked vehicle.|拖车需要空地和停放的车辆。')
+      s.park={x:s.x,y:s.y,zone:s.zone};screen('field');notice('Tow complete.|拖车已送达。');save(s)
+    }else if(key==='buy'){
       if(s.credits-(s.flags.schoolFund?530:0)<30)return notice(s.flags.schoolFund?'Keep 530 G for the school.|要给学校留下 530 G。':'You need 30 G.|需要 30 G。')
       s.credits-=30;s.packs++;save(s);notice('Supplies +1|补给 +1')
-    }else if(ui.cursor===4){screen('field'); save(s);notice('Checkpoint set.|已记录当前位置。')}
-    else if(ui.cursor===5)screen('restart')
+    }else if(key==='routes'){screen('routes');ui.cursor=s.chapter}
+    else{save(s);panel?.(key)}
   }
   function act(key){
     const mode=ui.mode
@@ -295,6 +411,7 @@ export function journey(book, saved, save=()=>{}) {
       if(key==='ride')board()
       if(key==='menu'||key==='back')screen('menu')
       if(key==='map')screen('map')
+      if(key==='routes'){screen('routes');ui.cursor=s.chapter}
       return
     }
     if(mode==='map'){
@@ -317,31 +434,38 @@ export function journey(book, saved, save=()=>{}) {
       save(s)
       return
     }
-    if(mode==='chapter'&&key==='ok')return advance()
-    if(mode==='ending'){
-      if(key==='map')screen('map')
-      if(key==='menu'||key==='ok')screen('restart')
+
+    if(mode==='chapter'||mode==='ending'){
+      if(key==='back'){delete s.boundary;delete s.homecoming;s.finished=false;screen('field');save(s)}
+      else if(mode==='chapter'&&(key==='ok'||key==='routes')){
+        delete s.boundary
+        screen('routes');ui.cursor=s.chapter;save(s)
+      }
+      else if(mode==='ending'&&key==='map')screen('map')
+      else if(key==='menu'||key==='ok'){if(panel)panel('title');else screen('restart')}
       return
     }
-    const count={choice:step().options?.length,menu:6,restart:2,battle:4}[mode]
+    const count={choice:ui.event?.options.length,menu:menuItems().length,restart:2,battle:4,shop:ui.shop?.rows.length+1,routes:book.length}[mode]
     if(!count)return
     if(directions[key]){
       ui.cursor=(ui.cursor+(['left','up'].includes(key)?count-1:1))%count
       notice('')
-    }else if(key==='back'||key==='menu'){
+    }else if(key==='back'||key==='menu'||mode==='routes'&&key==='routes'){
       if(mode==='battle'){ui.round.orders.pop();ui.cursor=0}
       else screen(s.finished?'ending':'field')
     }else if(key==='ok'){
       if(mode==='menu')menu()
-      if(mode==='choice')playStop(step(),step().options[ui.cursor])
+      if(mode==='routes')travelTo(ui.cursor)
+      if(mode==='shop')trade()
+      if(mode==='choice')playStop(ui.event,ui.event.options[ui.cursor])
       if(mode==='battle')order(ui.cursor)
       if(mode==='restart'){
         if(ui.cursor===1){
           for(const key of Object.keys(s))delete s[key]
-          Object.assign(s,newRun());arrive();save(s)
+          Object.assign(s,newRun());start();save(s)
         }else screen(s.finished?'ending':'field')
       }
     }
   }
-  return {s,ui,chapter,step,target,ground,siteHere,pending,canBoard,moveable,active,act,remaining}
+  return {s,ui,chapter,area,sites,ground,siteHere,pending,canBoard,moveable,active,act,menuItems}
 }

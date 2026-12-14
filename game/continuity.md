@@ -1,10 +1,10 @@
 # Story checks
 
-Spoilers for the main route of [Coming Back Empty?](../books/README.md). Events follow the manuscript. Alternate stories stay separate. The script condenses dialogue and travel, and assigns trial prices and encounter values.
+Spoilers for the main route of [Coming Back Empty?](../books/README.md). The manuscript describes one possible order. Local causes govern the interactive scenes. Alternate stories stay separate. The script condenses dialogue and travel, and assigns trial prices and encounter values.
 
 ## 01 · Four Days’ Pay
 
-The Hunter collects three and a half days of pay, takes the potato card, hears about the beach film, and survives until Wolf arrives. The vehicle appears after the rescue. The north guard checks whether the Hunter is aboard. The comic quarrel and freight card start the family story that the final ride will resolve. The north cave is a landmark for the later bounty.
+The opening ends outside the garage. Wages, the potato card and the bar are independent. Wolf mentions the beach film during the rescue if the bar was skipped, then leaves town. The north guard checks the vehicle alone. The potato card matters to the farm transaction. An independent morning-shift ending at the upstairs table can be reached without any previous event. Neither ending prevents further play. See the [NES observations and adaptation notes](rado.md).
 
 ## 02 · The Cost of a Ride
 

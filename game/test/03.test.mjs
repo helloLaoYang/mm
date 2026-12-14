@@ -20,15 +20,19 @@ test('03 · the convoy, editable orders, the rematch and the buyer',()=>{
   assert.equal(g.s.car,'mosquito')
 })
 
-test('A completed earlier build offers the newly available chapter',async()=>{
+test('An earlier completed build can choose another region from the road map',async()=>{
   const {journey,restore}=await import('../engine.mjs')
   const {book}=await import('../content.mjs')
   const prev=begin(2,['potatoCard'],1,'mosquito',35).s
+  prev.version=1
   prev.step=book[1].steps.length-1
   prev.finished=true
   const resumed=journey(book,restore(JSON.stringify(prev),book))
   assert.equal(resumed.ui.mode,'chapter')
   resumed.act('ok')
+  assert.equal(resumed.ui.mode,'routes')
+  assert.equal(resumed.s.chapter,1)
+  resumed.act('down');resumed.act('ok')
   assert.equal(resumed.s.chapter,2)
-  assert.equal(resumed.s.step,0)
+  assert.deepEqual(resumed.s.done,[])
 })

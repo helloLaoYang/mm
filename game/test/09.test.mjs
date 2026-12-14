@@ -33,7 +33,7 @@ test('Partial terminal progress resumes from the same wing',async()=>{
   const first=journey(book,g.s,s=>save=JSON.stringify(s))
   visit(first);first.act('ok');read(first)
   const loaded=journey(book,restore(save,book))
-  assert.equal(loaded.remaining().length,3)
+  assert.deepEqual(book[8].steps[2].collect.filter(key=>!loaded.s.flags[key]),['northKey','eastKey','southKey'])
   assert.equal(loaded.s.x,first.s.x)
   assert.equal(loaded.s.y,first.s.y)
   assert(loaded.s.flags.westKey)

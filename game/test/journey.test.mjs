@@ -17,6 +17,9 @@ test('The main route survives ten chapter reloads and ends with three bowls',()=
     if(i<book.length-1){
       assert.equal(g.ui.mode,'chapter')
       g.act('ok')
+      assert.equal(g.ui.mode,'routes')
+      assert.equal(g.ui.cursor,i)
+      g.act('down');g.act('ok')
     }
   }
   assert.equal(g.ui.mode,'ending')
