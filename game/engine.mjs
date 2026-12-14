@@ -70,7 +70,8 @@ export function journey(book, saved, save=()=>{}) {
   let grid
   const chapter=()=>book[s.chapter]
   const step=()=>chapter().steps[s.step]
-  const target=()=>chapter().sites[step().at]
+  const remaining=()=>step().collect?.filter(id=>!s.flags[id]) || []
+  const target=()=>chapter().sites[remaining()[0]||step().at]
   const ground=(x,y)=>grid[y]?.[x] || 'wall'
   const pending=()=>chapter().extras.filter(p=>!s.cleared.includes(p.id))
   const adjacent=p=>distance(s,p)<=1
@@ -154,6 +155,17 @@ export function journey(book, saved, save=()=>{}) {
   function interact(){
     const p=siteHere()
     if(!p)return notice('Move beside a person or a marked door.|请靠近人物或标记的入口。')
+    const terminal=remaining().find(id=>chapter().sites[id]===p)
+    if(terminal){
+      return dialogue([['',p.hint]],()=>{
+        s.flags[terminal]=true
+        if(!remaining().length)return playStop(step())
+        screen('field')
+        const progress=step().collect.length-remaining().length
+        notice('Terminals '+progress+' / '+step().collect.length+'|已找到终端 '+progress+' / '+step().collect.length)
+        save(s)
+      })
+    }
     if(p===target()){
       const stop=step()
       if(stop.drive && !s.riding)return notice('Bring your vehicle. Press Board beside it.|先回到车旁上车，再来这里。')
@@ -323,5 +335,5 @@ export function journey(book, saved, save=()=>{}) {
       }
     }
   }
-  return {s,ui,chapter,step,target,ground,siteHere,pending,canBoard,moveable,active,act}
+  return {s,ui,chapter,step,target,ground,siteHere,pending,canBoard,moveable,active,act,remaining}
 }

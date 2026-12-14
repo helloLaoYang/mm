@@ -64,7 +64,9 @@ export function reach(g){
 }
 export function step(g,answer){
   const old=g.s.step,stop=g.step()
-  reach(g)
+  if(stop.collect){
+    for(let i=0;i<stop.collect.length;i++)reach(g)
+  }else reach(g)
   if(stop.options)choose(g,answer??stop.options.findIndex(o=>!o.retry&&!o.explore))
   if(g.ui.mode==='battle')fight(g)
   assert(g.s.step>old||g.s.finished||g.s.boundary,'Blocked at '+stop.goal+' · '+g.ui.note)

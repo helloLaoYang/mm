@@ -160,7 +160,7 @@ export function painter(canvas,game,atlas,images,translate) {
     for(const q of [...Object.values(game.chapter().sites),...game.pending()]){
       const x=tx(q.x),y=ty(q.y)
       if(x<-10||x>W+10||y<-10||y>H+40)continue
-      const focus=q===story
+      const focus=q===story||game.remaining().some(id=>game.chapter().sites[id]===q)
       if(q.actor==='crate'){
         box(ctx,x-8,y-12,16,13,'#473330');box(ctx,x-7,y-11,14,10,'#c88539')
         box(ctx,x-7,y-9,14,2,'#fbc467');box(ctx,x-2,y-10,4,7,'#68412b');box(ctx,x-1,y-8,2,3,'#ffe7a8')

@@ -33,3 +33,7 @@ The red vehicle arrives below the rim before the encounter. Jo opens the way out
 ## 08 · A Room with Hot Water
 
 The hotel is upstairs on 19F and the diary downstairs on 18F. Two stairways connect the floor bands on foot. Jo escorts survivors and returns with glass before the company mark sends the crew downriver. The visitor’s claim remains unverified. Neither the diary nor the window supplies Noah’s confession.
+
+## 09 · The River
+
+All four terminal flags are independent. Any order opens the lift, and the seven workers take the service exit. The separate third-floor notebook precedes Noah’s admission. Eighty-six years is the projected pump closure, thirty-one the projected demand for work. The lift permits a pause. The confrontation leads to Monday, leaving retirement for a voluntary decision at home.

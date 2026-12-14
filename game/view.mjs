@@ -74,7 +74,9 @@ function refresh(){
   el('tools').innerHTML=button('map','Map|地图')+button('menu','Menu|菜单')+
     button('sound',muted?'Sound off|静音':'Sound on|有声')+button('language','简体中文|English')
   const ch=game.chapter()
-  el('chapter').innerHTML=`<div class="line"><span class="num">${String(s.chapter+1).padStart(2,'0')} / ${String(book.length).padStart(2,'0')}</span><span>${t(ch.title)}</span></div><div class="goal">${t(s.finished||s.boundary?ch.region:game.step().goal)}</div>`
+  const total=game.step().collect?.length
+  const progress=total?' · '+(total-game.remaining().length)+'/'+total:''
+  el('chapter').innerHTML=`<div class="line"><span class="num">${String(s.chapter+1).padStart(2,'0')} / ${String(book.length).padStart(2,'0')}</span><span>${t(ch.title)}</span></div><div class="goal">${t(s.finished||s.boundary?ch.region:game.step().goal)}${progress}</div>`
   const stat=(id,value,max,label)=>`<div class="vital"><b>${name(id)}</b><div class="bar"><i style="width:${Math.round(value/max*100)}%"></i></div><span class="num">${value}/${max} ${label}</span></div>`
   el('crew').innerHTML=s.hp.map((v,i)=>stat(roles[i],v,maxHp(s,i),'HP')).join('')+
     (s.car?stat(s.car,s.sp,maxSp(s),s.riding?'SP · '+name(roles[s.driver||0]):tr('Parked|停车')):'')+
