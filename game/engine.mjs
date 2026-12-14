@@ -114,8 +114,9 @@ export function journey(book, saved, save=()=>{}) {
       s.hp=Array.from({length:effect.team},(_,i)=>s.hp[i]??maxHp(s,i))
     }
     if(effect.car!==undefined){
-      s.car=effect.car;s.riding=!!effect.car;s.park=null;s.sp=s.car?maxSp(s):0
+      s.driver=0;s.car=effect.car;s.riding=!!effect.car;s.park=null;s.sp=s.car?maxSp(s):0
     }
+    if(effect.driver!==undefined)s.driver=effect.driver
     if(effect.rest)rest()
     if(effect.warp)spawn(...effect.warp)
     if(effect.record)s.journal.push(effect.record)
@@ -217,7 +218,7 @@ export function journey(book, saved, save=()=>{}) {
     let damage=0, guard=false, rally=false
     for(const [j,c] of r.orders.entries()){
       const actor=living[j]
-      const strike=9+2*s.rank+(actor===2?5:0)+(actor===0&&s.riding&&s.sp>0?6:0)
+      const strike=9+2*s.rank+(actor===2?5:0)+(actor===(s.driver||0)&&s.riding&&s.sp>0?6:0)
       if(c===0)damage+=strike
       if(c===1)guard=true
       if(c===2){

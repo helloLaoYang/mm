@@ -21,3 +21,7 @@ The service lift earns Morina’s trust before the rescue. The tower disappears 
 ## 05 · The Last Show in Eden
 
 The opening beach picture returns in the train. Jo promises Nell a letter. Hearing the brass bell can identify Gomez but proves nothing about the woman holding the film. Wolf names Nina and mentions a letter. He hands over the vehicle before anyone retrieves the envelope. The mementos on the field map record past events independently of present cargo.
+
+## 06 · The Long Haul
+
+Kit drives the red vehicle but the Hunter owns it. The two attempts at the clinic fail on this route. Finding the sealed envelope removes the earlier clue. The report excludes the unsupported claim that the decoy spoke. Jo keeps her promise to Nell. Only the posted notice brings the witness and the map.

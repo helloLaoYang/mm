@@ -36,7 +36,7 @@ function showBattle(){
   if(ui.mode==='victory')content=`<div class="split"><b class="heading">${t(r.hold?'Rescue arrived|救援抵达':'Clear · Rank +1 · 20 G|战斗胜利 · 等级 +1 · 20 G')}</b>${advanceButton()}</div>`
   else if(ui.mode==='defeat')content=`<div class="split"><b>${t('Crew down. Regroup outside.|全员倒下，返回遭遇地点。')}</b>${advanceButton()}</div>`
   else{
-    const actions=[active===0&&s.riding&&s.sp?'Drive|冲击':'Attack|攻击','Guard|防御',
+    const actions=[active===(s.driver||0)&&s.riding&&s.sp?'Drive|冲击':'Attack|攻击','Guard|防御',
       ['Scout|标记',s.riding?'Repair|修复':'Tend|照料','Rally|鼓舞'][active],'Supply ×'+s.packs+'|补给 ×'+s.packs]
     const guide=['Strike once|普通攻击','Reduce incoming harm for the crew|本回合全队减伤',
       ['Mark the foe for +35% damage|标记后全队伤害提升 35%',s.riding?'Restore 15 SP|恢复 15 SP':'Restore 7 HP|全员恢复 7 HP','Bolster the team’s attack|提高本回合全队伤害'][active],
@@ -77,7 +77,7 @@ function refresh(){
   el('chapter').innerHTML=`<div class="line"><span class="num">${String(s.chapter+1).padStart(2,'0')} / ${String(book.length).padStart(2,'0')}</span><span>${t(ch.title)}</span></div><div class="goal">${t(s.finished||s.boundary?ch.region:game.step().goal)}</div>`
   const stat=(id,value,max,label)=>`<div class="vital"><b>${name(id)}</b><div class="bar"><i style="width:${Math.round(value/max*100)}%"></i></div><span class="num">${value}/${max} ${label}</span></div>`
   el('crew').innerHTML=s.hp.map((v,i)=>stat(roles[i],v,maxHp(s,i),'HP')).join('')+
-    (s.car?stat(s.car,s.sp,maxSp(s),s.riding?'SP':tr('Parked|停车')):'')+
+    (s.car?stat(s.car,s.sp,maxSp(s),s.riding?'SP · '+name(roles[s.driver||0]):tr('Parked|停车')):'')+
     `<div class="money num">${s.credits} G · ${t('Supply|补给')} ×${s.packs}</div>`
   el('controls').innerHTML=`<span>${hint('move')} ${t('Move|移动')}</span>`+button('ok','Confirm|确认')+button('back','Back|返回')+
     button('ride',s.riding?'Exit|下车':'Board|上车')
