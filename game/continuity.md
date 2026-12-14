@@ -37,3 +37,7 @@ The hotel is upstairs on 19F and the diary downstairs on 18F. Two stairways conn
 ## 09 · The River
 
 All four terminal flags are independent. Any order opens the lift, and the seven workers take the service exit. The separate third-floor notebook precedes Noah’s admission. Eighty-six years is the projected pump closure, thirty-one the projected demand for work. The lift permits a pause. The confrontation leads to Monday, leaving retirement for a voluntary decision at home.
+
+## 10 · Monday
+
+The mail woman can reach the quarry. The quarry reaches Audrey and the hotel. The tap runs for thirty hours. The village then debates how to maintain it. The trial rota lasts eight weeks while the crew stays six. A paid freight choice changes supplies or gold. The buggy remains underground and the red vehicle is recovered separately. The honey and missing feet set up the last trip.
