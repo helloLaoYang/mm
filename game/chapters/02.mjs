@@ -1,0 +1,48 @@
+import {place,cache,encounter} from '../story.mjs'
+export default {
+title:'The Cost of a Ride|搭车的代价',region:'Negi · Pobre Ople|内基 · 波布',start:[12,12],
+  patches:[['water',36,12,6,5],['trees',3,5,5,5],['field',21,10,4,2],['sand',23,24,18,7],['rock',4,22,4,7],['trees',43,25,5,4]],
+  sites:{
+    farm:place(16,9,'farm','produce-merchant','Negi|内基村'),
+    rows:place(21,11,null,'farmer','Potato rows|薯田'),
+    cave:place(9,17,'cave','salmonella-gang','North Cave|北洞'),
+    school:place(29,21,'farm','maria','Pobre Ople School|波布学校'),
+    house:place(25,27,'inn','mechanic-south','Uriu estate|乌留宅邸'),
+    road:place(39,7,'gate',null,'Audrey road|奥黛丽公路'),
+    clinic:place(11,25,'garage','dr-minch','Rado · Clinic|拉多诊所')
+  },
+  extras:[cache('bowl',32,26,'A plum and a folded school notice.|一颗梅子，一张折好的学校通知。'),encounter('ant',24,5,'gold-ant',26,7)],
+  steps:[
+    {at:'farm',needs:['potatoCard'],goal:'Deliver the potato card in Negi|去内基村交种薯单',
+      talk:[['produce-merchant','You get the sack when I find my ring. Take a row. He brought us tea and now his ring is gone too.|等我找到戒指就把种薯给你。帮忙翻一垄吧。我丈夫来送茶，连他的戒指也没了。']]},
+    {at:'rows',walk:true,goal:'Get out and search the field|下车，搜查东面的薯田',
+      talk:[['farmer','She tried mine on to see where hers slipped off. Same furrow, I’d wager.|她戴上我的戒指，想看看是在哪儿滑落的。我猜就在同一垄。']],
+      options:[{label:'Break up the clods in that row|捏碎同一垄的土块',after:[['produce-merchant','Two rings! Take this ruby lens. And never tell the second half of that story.|两枚都在！红宝石镜片归你。后半段的事可别外传。']]},
+        {label:'Search by the tea cart|检查茶车旁边',retry:'Two clean cups. No rings.|两只干净的茶杯。没有戒指。'}],
+      after:[['hunter','I sent the potatoes home on a southbound cart. Sis could keep the fare.|我托南下的车把种薯捎回家。这次不用姐姐付运费了。']],
+      take:['potatoCard'],give:['ruby','potatoes'],record:'Two rings · one ruby lens · sack sent home|两枚戒指 · 一块镜片 · 种薯已寄回'},
+    {at:'cave',drive:true,goal:'Return in Mosquito to face the gang|驾驶蚊式回北洞追赏金首',
+      talk:[['hunter','The old map led us here. The gold ants got here first.|旧地图把我带来了。金蚁比我先到一步。']],
+      enemy:['salmonella-gang',65,10],gold:600,give:['schoolFund'],
+      after:[['hunter-office-agent','Draw the line through their names yourself. Pobre Ople needs 530 G to keep its school.|你亲手把名字划掉吧。波布学校还差 530 G 就能保住校舍。']],
+      record:'Bounty · 600 G. Hold 530 G for the school.|赏金 600 G，预留 530 G 给学校。'},
+    {at:'school',needs:['schoolFund'],goal:'Save the school · 530 G|保住校舍 · 530 G',
+      talk:[['maria','Eleven children. Eight slates. They want to brick up our windows and turn the school into a warehouse.|十一个孩子，八块写字板。他们要把窗户砌死，把学校改成仓库。'],
+        ['pip','Here’s your receipt. Two drivers put the same hill on opposite banks. Will you check it for me?|收据给你。两位司机把同一座山画在河的两边。能帮我去看看吗？']],
+      gold:-530,take:['schoolFund'],give:['receipt'],record:'Pip’s receipt · school paid once · check the hill|皮普的收据 · 校舍已付款 · 核对山的位置'},
+    {at:'house',drive:true,goal:'Find Uriu’s bath with feet|开车去乌留家找带脚浴缸',
+      talk:[['mechanic','Your steering pulls left. I could fix it.|你的车往左偏。我能修。'],['hunter','Give me back the key first.|先把钥匙还我。'],['mechanic','Here. I’m Kit. Take me as far as the next breakdown.|还你。我叫基特。带我坐到下次抛锚就好。']],
+      team:2,give:['keyReturned'],record:'Key returned · Kit joined · a second vehicle rented|钥匙归还 · 基特加入 · 租下第二辆车'},
+    {at:'road',drive:true,goal:'Try the Audrey road together|与基特试走奥黛丽公路',
+      talk:[['hunter','Kit took Mosquito. I took the rental. The last thing I remember was a lizard lying perfectly still.|基特开蚊式，我开租来的车。我最后记得的，是石头上一动不动的蜥蜴。'],
+        ['dr-minch','Welcome back. Kit? Nobody brought me a Kit.|醒了？基特？没人送来过叫基特的。'],
+        ['sister','He’s back at Uriu’s. The vehicles are still on the road. Dad says the tow truck is ours on Sunday.|他被送回乌留家了。车还留在路上。爸说周日拖车归我们用。']],
+      car:null,team:1,give:['stranded'],warp:[11,26],record:'Separated · both vehicles stranded|队伍失散 · 两车滞留公路'},
+    {at:'house',needs:['stranded'],goal:'Bring Kit to Minch on Sunday|周日去乌留家接基特',
+      talk:[['hunter','Three doctors on the way and nobody thought of the one in Rado. We took Kit home with us.|他们请了三位医生，没人想到拉多那位。我们把基特接上了车。']],give:['patient']},
+    {at:'clinic',needs:['patient'],goal:'Return to the clinic and recover both vehicles|回诊所救醒基特，再拖回两辆车',
+      talk:[['mechanic','—left. I said it pulls left.|……左。我是说车往左偏。'],['father','Two trips with the tow truck. Pay your sister. You owe her a Sunday.|拖了两趟。钱给你姐。你欠她一个星期天。']],
+      team:2,car:'mosquito',take:['stranded','patient'],give:['recovered'],rest:true,record:'Kit revived · both vehicles recovered|基特苏醒 · 两辆车都找回来了'}
+  ],
+  coda:'Kit filled a blank freight card with everything Dad had done. His handwriting was perfect.|基特把父亲做过的事一笔笔记在货单背面。他的字漂亮极了。'
+}

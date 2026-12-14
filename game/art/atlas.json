@@ -4,6 +4,11 @@
       "file": "waypoints.png",
       "width": 1448,
       "height": 1086
+    },
+    "roadfolk": {
+      "file": "roadfolk.png",
+      "width": 1536,
+      "height": 1024
     }
   },
   "frames": {
@@ -161,6 +166,110 @@
       "anchor": {
         "x": 194,
         "y": 250
+      }
+    },
+    "pip": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 41,
+        "y": 82,
+        "w": 299,
+        "h": 418
+      },
+      "anchor": {
+        "x": 154,
+        "y": 414
+      }
+    },
+    "maria": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 443,
+        "y": 5,
+        "w": 248,
+        "h": 498
+      },
+      "anchor": {
+        "x": 127,
+        "y": 494
+      }
+    },
+    "postwoman": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 779,
+        "y": 28,
+        "w": 341,
+        "h": 474
+      },
+      "anchor": {
+        "x": 176,
+        "y": 470
+      }
+    },
+    "dealer": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 1181,
+        "y": 18,
+        "w": 315,
+        "h": 481
+      },
+      "anchor": {
+        "x": 158,
+        "y": 477
+      }
+    },
+    "nell": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 69,
+        "y": 521,
+        "w": 243,
+        "h": 497
+      },
+      "anchor": {
+        "x": 129,
+        "y": 493
+      }
+    },
+    "witness": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 423,
+        "y": 521,
+        "w": 286,
+        "h": 497
+      },
+      "anchor": {
+        "x": 152,
+        "y": 493
+      }
+    },
+    "caretaker": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 801,
+        "y": 514,
+        "w": 298,
+        "h": 504
+      },
+      "anchor": {
+        "x": 149,
+        "y": 500
+      }
+    },
+    "millhand": {
+      "sheet": "roadfolk",
+      "frame": {
+        "x": 1195,
+        "y": 511,
+        "w": 286,
+        "h": 507
+      },
+      "anchor": {
+        "x": 142,
+        "y": 503
       }
     }
   }

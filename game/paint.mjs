@@ -153,7 +153,7 @@ export function painter(canvas,game,atlas,images,translate) {
       if(q.actor==='crate'){
         box(ctx,x-8,y-12,16,13,'#473330');box(ctx,x-7,y-11,14,10,'#c88539')
         box(ctx,x-7,y-9,14,2,'#fbc467');box(ctx,x-2,y-10,4,7,'#68412b');box(ctx,x-1,y-8,2,3,'#ffe7a8')
-      } else if(q.actor)person(ctx,q.actor,x+(q.id?0:16),y,q.id?28:33)
+      } else if(q.actor)person(ctx,q.actor,x+(q.id?0:16),y,q.id?28:q.actor==='pip'?25:33)
       if(!q.id&&(focus||q===near||q.art)){
         label(ctx,x,Math.max(21,y-(q.art?86:44)),translate(q.name),focus)
       }

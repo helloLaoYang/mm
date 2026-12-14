@@ -1,6 +1,8 @@
 export const columns=48, rows=32
 export const roles=['hunter','mechanic','soldier']
 export const names={
+  pip:'Pip|皮普', maria:'Miss Maria|玛丽亚老师', postwoman:'Mail driver|邮车领队', dealer:'Dealer|旧车商人',
+  nell:'Nell|内尔', witness:'Traveler|旅人', caretaker:'Caretaker|管水员', millhand:'Crewman|水厂工人',
   hunter:'Hunter|猎人', mechanic:'Kit|基特', soldier:'Jo|乔', mosquito:'Mosquito|蚊式',
   'r-wolf':'R-Wolf|红狼号', 'wild-buggy':'Buggy|越野车', van:'Mail van|邮车',
   father:'Dad|父亲', sister:'Sis|姐姐', 'red-wolf':'Red Wolf|红狼', 'checkpoint-guard':'Guard|关卡守卫',
@@ -254,7 +256,7 @@ export function journey(book, saved, save=()=>{}) {
       if(!s.car || s.riding || !travel({riding:true},ground(s.x,s.y)))return notice('Stand on open ground away from your vehicle.|请下车并站到开阔地带。')
       s.park={x:s.x,y:s.y};screen('field');notice('Tow complete.|拖车已送达。');save(s)
     }else if(ui.cursor===3){
-      if(s.credits<30)return notice('You need 30 G.|需要 30 G。')
+      if(s.credits-(s.flags.schoolFund?530:0)<30)return notice(s.flags.schoolFund?'Keep 530 G for the school.|要给学校留下 530 G。':'You need 30 G.|需要 30 G。')
       s.credits-=30;s.packs++;save(s);notice('Supplies +1|补给 +1')
     }else if(ui.cursor===4){screen('field'); save(s);notice('Checkpoint set.|已记录当前位置。')}
     else if(ui.cursor===5)screen('restart')

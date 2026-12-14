@@ -5,3 +5,7 @@ Spoilers for the main route of [Coming Back Empty?](../books/README.md). Events 
 ## 01 · Four Days’ Pay
 
 The Hunter collects three and a half days of pay, takes the potato card, hears about the beach film, and survives until Wolf arrives. The vehicle appears after the rescue. The north guard checks whether the Hunter is aboard. The comic quarrel and freight card start the family story that the final ride will resolve. The north cave is a landmark for the later bounty.
+
+## 02 · The Cost of a Ride
+
+Two rings pay for a single lens. The sack goes home by cart. The school share of the bounty is reserved to keep supplies from blocking the story. Kit returns the key before joining. A scripted road accident separates Kit, the Hunter and both vehicles. Visiting the estate retrieves the patient. The clinic scene condenses treatment and two towing trips. The Pobre Ople, Negi and Rado landmarks share a compressed regional field.
