@@ -13,3 +13,7 @@ Two rings pay for a single lens. The sack goes home by cart. The school share of
 ## 03 · Best of Three
 
 The rental goes back before the buggy joins the convoy. Jo posts the wages before traveling with the crew. Wolf leaves owing a rematch. The dealer hides a poster, and the buyer leaves with the bell. The crew does not acquire the third vehicle here. The mail driver will reappear on Monday.
+
+## 04 · Morina’s Letter
+
+The service lift earns Morina’s trust before the rescue. The tower disappears and its crossing becomes traversable in the same update. Six copies leave no name for the mother. Nana’s report does not identify the woman at the falls. The pencil stays at the ferry with the final copy, separate from Wolf’s future sealed letter.

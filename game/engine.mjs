@@ -34,7 +34,7 @@ export function landscape(chapter,flags) {
     }
   }
   for (const site of Object.values(chapter.sites)) {
-    if(site.art) {
+    if(site.art && !(site.until && flags[site.until])) {
       for(let n=-1;n<=1;n++)for(let k=1;k<=2;k++)grid[site.y-k][site.x+n]='wall'
     }
     grid[site.y][site.x]='yard'
