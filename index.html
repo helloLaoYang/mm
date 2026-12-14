@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Metal Max • Version review</title>
+  <link rel="stylesheet" href="review.css">
+</head>
+<body>
+  <header class="mast">
+    <div class="wrap mast-inner">
+      <div class="brand">
+        <svg aria-hidden="true" width="56" height="42" viewBox="0 0 56 42" fill="none">
+          <path d="M1 32 13 7h8l1 12L34 7h8L30 32h-8l5-11-11 11h-2l-1-11-5 11z" fill="#ffab62"/>
+          <path d="M35 32 47 7h8L43 32z" fill="#f8f5e9"/>
+        </svg>
+        <div><p class="eyebrow">Metal Max &nbsp; / &nbsp; Field notes</p><h1>MM1 <span>×</span> Returns</h1></div>
+      </div>
+      <div class="status">
+        <div class="progress"><span id="counter" role="status"></span><progress id="meter" aria-label="Review progress"></progress></div>
+        <button type="button" id="export">Export review <span aria-hidden="true">↓</span></button>
+      </div>
+    </div>
+  </header>
+  <nav aria-label="Comparison categories"><div class="wrap" id="categories"></div></nav>
+  <main class="wrap layout">
+    <aside aria-label="Comparison index">
+      <label class="search">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+          <circle cx="8" cy="8" r="5.5"/><path d="m12 12 5.5 5.5"/>
+        </svg>
+        <input type="search" id="search" aria-label="Search comparisons" placeholder="Search topics or facts">
+      </label>
+      <div class="filters">
+        <span class="eyebrow" id="count" role="status"></span>
+        <select id="filter" aria-label="Filter by review choice">
+          <option value="all">All choices</option>
+        </select>
+      </div>
+      <div id="index" aria-label="Matching topics"></div>
+      <select id="picker" aria-label="Choose a topic"></select>
+    </aside>
+    <section id="empty" hidden>
+      <h2>No matching topics</h2>
+      <p>Clear the search and filters to see all comparisons.</p>
+      <button type="button" id="clear">Show all topics</button>
+    </section>
+    <article id="detail" aria-labelledby="title">
+      <div class="row">
+        <div class="detail-meta"><span class="eyebrow" id="number"></span><span id="kind"></span></div>
+        <div class="arrows">
+          <button id="prev" type="button" aria-label="Previous topic">←</button>
+          <button id="next" type="button" aria-label="Next topic">→</button>
+        </div>
+      </div>
+      <h2 id="title" aria-live="polite"></h2>
+      <div class="editions">
+        <section class="fc">
+          <div class="row"><h3>MM1</h3><span class="eyebrow">FC / 1991</span></div>
+          <p id="mm1"></p>
+        </section>
+        <section class="sfc">
+          <div class="row"><h3>MMR</h3><span class="eyebrow">SFC / 1995</span></div>
+          <p id="mmr"></p>
+        </section>
+      </div>
+      <div id="exhibit" hidden></div>
+      <details id="citations">
+        <summary id="source-count"></summary>
+        <div id="links"></div>
+      </details>
+      <section class="proposal">
+        <h3 class="eyebrow">Design proposal</h3>
+        <p id="proposal"></p>
+        <p><strong>Review question</strong> <span id="check"></span></p>
+      </section>
+      <section class="review">
+        <div class="row"><h3>Your review</h3><small id="save" role="status"></small></div>
+        <label for="note" class="sr-only">Review note</label>
+        <textarea rows="2" id="note" placeholder="Add a reason, concern or alternative…" maxlength="2000"></textarea>
+        <div id="choices" role="group" aria-label="Review choice"></div>
+      </section>
+    </article>
+  </main>
+  <footer class="wrap">
+    <span>Research only · Includes story spoilers · Sources in Japanese</span>
+    <span>Selections stay on this device. Export a copy to keep them.</span>
+  </footer>
+  <noscript>This local review needs JavaScript. See README.md for the research summary.</noscript>
+  <script src="sources.js"></script>
+  <script src="comparisons.js"></script>
+  <script src="review.js"></script>
+</body>
+</html>
