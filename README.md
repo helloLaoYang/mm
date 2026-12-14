@@ -1,6 +1,6 @@
 # Metal Max · MM1 and Returns
 
-A comparison of the 1991 Famicom original (MM1) and its 1995 Super Famicom remake (MMR). The design starts from **MM1**. It considers MMR changes individually before any new story, map or character rules are adopted. This repository contains research and an offline review interface. It contains no game build, ROMs or extracted assets.
+A comparison of the 1991 Famicom original (MM1) and its 1995 Super Famicom remake (MMR). The design starts from **MM1**. It considers MMR changes individually before any new story, map or character rules are adopted. The research and review interface remain separate from the [playable road story](game/README.md). The repository contains no ROMs or extracted assets.
 
 **Story spoilers follow.** All 30 topics start open. No proposed change has been approved.
 

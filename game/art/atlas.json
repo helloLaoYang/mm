@@ -1,0 +1,167 @@
+{
+  "sheets": {
+    "waypoints": {
+      "file": "waypoints.png",
+      "width": 1448,
+      "height": 1086
+    }
+  },
+  "frames": {
+    "garage": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 11,
+        "y": 59,
+        "w": 377,
+        "h": 266
+      },
+      "anchor": {
+        "x": 189,
+        "y": 262
+      }
+    },
+    "cave": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 403,
+        "y": 53,
+        "w": 350,
+        "h": 278
+      },
+      "anchor": {
+        "x": 175,
+        "y": 274
+      }
+    },
+    "gate": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 785,
+        "y": 95,
+        "w": 274,
+        "h": 225
+      },
+      "anchor": {
+        "x": 137,
+        "y": 221
+      }
+    },
+    "farm": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 1075,
+        "y": 59,
+        "w": 354,
+        "h": 265
+      },
+      "anchor": {
+        "x": 177,
+        "y": 261
+      }
+    },
+    "inn": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 19,
+        "y": 409,
+        "w": 352,
+        "h": 277
+      },
+      "anchor": {
+        "x": 176,
+        "y": 273
+      }
+    },
+    "train": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 394,
+        "y": 469,
+        "w": 368,
+        "h": 218
+      },
+      "anchor": {
+        "x": 184,
+        "y": 214
+      }
+    },
+    "ferry": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 781,
+        "y": 426,
+        "w": 328,
+        "h": 251
+      },
+      "anchor": {
+        "x": 164,
+        "y": 247
+      }
+    },
+    "tower": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 1144,
+        "y": 361,
+        "w": 264,
+        "h": 332
+      },
+      "anchor": {
+        "x": 132,
+        "y": 328
+      }
+    },
+    "mesa": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 8,
+        "y": 777,
+        "w": 378,
+        "h": 253
+      },
+      "anchor": {
+        "x": 189,
+        "y": 249
+      }
+    },
+    "grove": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 397,
+        "y": 769,
+        "w": 350,
+        "h": 260
+      },
+      "anchor": {
+        "x": 175,
+        "y": 256
+      }
+    },
+    "ash": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 767,
+        "y": 782,
+        "w": 264,
+        "h": 248
+      },
+      "anchor": {
+        "x": 132,
+        "y": 244
+      }
+    },
+    "lab": {
+      "sheet": "waypoints",
+      "frame": {
+        "x": 1055,
+        "y": 769,
+        "w": 387,
+        "h": 254
+      },
+      "anchor": {
+        "x": 194,
+        "y": 250
+      }
+    }
+  }
+}

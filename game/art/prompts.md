@@ -1,0 +1,13 @@
+# Original field art
+
+## Waypoints
+
+Built-in ImageGen produced [the transparent sheet](waypoints.png) from this prompt. Coordinates in [atlas.json](atlas.json) preserve the silhouettes and gaps of the selected result.
+
+```text
+Use case: game asset. Generate a transparent PNG game atlas in landscape 4:3, precisely 4 equal columns by 3 equal rows, exactly TWELVE independent JRPG overworld environment sprites on a fully transparent canvas. Each sprite stands alone at the center of its own cell with wide CLEAR transparent separation on all four sides. Never touch edges. No boxes or ground plates. Orthographic looking gently down at the roofs while all FRONT walls face directly south toward viewer, square front view, no diagonal isometric basis. 1990s Super Famicom industrial wasteland meets modern HD-2D hand-crafted chunky PIXEL ART. Pixel clusters like a tiny 48x48 sprite, rich highly legible stepped dark ink outlines, a restrained palette of honey, deep teal and brick, amber sun from upper left, blue-purple and dark brown occlusion. Friendly lived-in glorious little places for a postapocalyptic mail courier RPG. Brightest points are windows.
+Row 1 left to right: 1) wide rustic roadside vehicle repair garage with a weathered RED sheet-metal roof, a big open bay, hanging wheel sign and little stacked tires. 2) Large black cave opening in a bulky ochre rock outcrop, two timber supports, amber lamp. 3) small cream guard booth with a raised diagonal red striped crossing arm and a little green light. 4) sage green tiled farmhouse with cream plaster walls, two little rows of cabbages out front.
+Row 2 left to right: 1) two-story rusty frontier inn with hanging mug sign and a balcony. 2) side of a repurposed old deep teal passenger train carriage with amber windows and an open doorway converted into a traveling cinema. 3) small cream and turquoise river ferry with ochre funnel, rope loops and a wheelhouse, no water. 4) tall ruined blue glass office tower with its roof antenna.
+Row 3 left to right: 1) a chunky terracotta rock formation, flat topped desert mesa with deep stepped strata. 2) a close group of three varied lush olive green trees, thick crowns, little amber highlights. 3) a small gnarled leafless tree with russet trunk, a few orange leaves and a stone. 4) a bulky yet small pale concrete science complex with round blue observation dome, pipes and industrial fan.
+All 12 separate entirely visible silhouettes, no typography, no numbers, no people, no roads around structures, no floor, no sky, no matte, no glow, no halo, no shadows behind buildings, no grid marks. The transparent background between each object should be at least 15 percent of cell width. Exactly 4x3.
+```
