@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Field atlas · Metal Max studies</title>
+<style>
+:root{color-scheme:dark;--paper:#f9f1db;--gold:#ffbf61;--teal:#94dbca;--sub:#a8bdbe;--ink:#101c25;--panel:#172935;--line:#334954;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace}
+*{box-sizing:border-box}
+body{margin:0;color:var(--paper);font:15px/1.5 system-ui,sans-serif;background:var(--ink)}
+main{max-width:1440px;margin:auto;padding:20px clamp(15px,4vw,62px) 36px}
+a{color:var(--teal);text-underline-offset:4px}
+h1,h2,p{margin:0} h1{font-size:clamp(31px,4vw,49px);letter-spacing:-.055em;line-height:1.1}h2{font-size:24px;letter-spacing:-.04em}
+small,.tag,code,dt,.count,footer{font:12px/1.5 var(--mono);letter-spacing:.04em}
+.tag,dt{text-transform:uppercase;font-weight:600;letter-spacing:.12em}
+.tag,.focus{color:var(--gold)}
+.tag:before{content:"";display:inline-block;width:28px;height:10px;margin-right:10px;transform:skew(-23deg);background:repeating-linear-gradient(90deg,var(--gold) 0 6px,transparent 6px 10px)}
+p,small,dt,footer,.count{color:var(--sub)}
+header,.row,.controls,nav,.title,.links{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{align-items:end;padding-bottom:19px} header h1{margin-top:8px}header p{text-align:right}
+header strong{font:600 19px var(--mono);color:var(--paper)}
+nav{justify-content:start;gap:5px;border-block:1px solid var(--line);padding:10px 0}
+button,.button{font:inherit;text-decoration:none;color:var(--paper);border:1px solid transparent;background:none;border-radius:4px;padding:7px 11px;cursor:pointer;min-height:36px}
+button:hover,.button:hover{background:#283e48;border-color:var(--teal)}
+:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+nav button{font-size:14px}nav [aria-pressed=true],.set [aria-pressed=true]{color:var(--ink);background:var(--gold);font-weight:600}
+.count{margin-left:7px;color:inherit;opacity:.86}
+.row{margin:20px 0 15px} .controls{gap:9px;justify-content:start}
+.set{padding:3px;display:flex;align-items:center;border:1px solid var(--line);border-radius:5px;background:#101d27}
+.set button,.links .button,#pins{font-size:13px;padding:6px 10px;min-height:32px}
+#pins,.links .button{border-color:var(--line)}#pins[aria-pressed=true]{border-color:var(--teal);color:var(--teal)}
+.content{display:grid;grid-template-columns:minmax(0,1fr) minmax(310px,31%);align-items:start;gap:clamp(14px,2.2vw,34px)}
+#tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-flow:column;gap:0;background:var(--panel);border:1px solid var(--line);padding:0;overflow:hidden;position:relative;min-width:0}
+.tile[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.tile[aria-pressed=true] b{color:var(--gold)}
+.label{padding:9px 11px 10px;width:100%;text-align:left;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:3px}
+.label b{font-size:14px;font-weight:580;line-height:1.3}
+.label small{font-size:11px;text-transform:uppercase}
+.stage{display:block;width:100%;height:clamp(106px,10vw,145px);position:relative;isolation:isolate;overflow:hidden;background:#263e47}
+body[data-bg=sand] .stage{background:#d7be8b}
+body[data-bg=grid] .stage{background:repeating-conic-gradient(#cad1c8 0 25%,#edf0dd 0 50%) 50% 50% / 24px 24px}
+canvas{position:absolute;display:block;image-rendering:pixelated}
+.pins .stage:after{content:"";position:absolute;left:var(--cx);top:var(--cy);width:12px;height:12px;transform:translate(-50%,-50%);background:linear-gradient(#ff5746,#ff5746) center/100% 2px no-repeat,linear-gradient(#ff5746,#ff5746) center/2px 100% no-repeat;filter:drop-shadow(0 0 1px #111)}
+.pins .stage:before{content:"";position:absolute;top:var(--ground);width:100%;left:0;border-top:1px dashed #f9f1db98}
+aside{border:1px solid var(--line);background:var(--panel);border-radius:5px;overflow:hidden;position:sticky;top:12px}
+#hero{height:clamp(214px,24vw,330px)}
+.inspect{padding:17px 19px 18px}
+#uid{color:var(--teal);overflow-wrap:anywhere}
+.inspect .title{margin:5px 0 7px;gap:2px}
+#note{font-size:14px}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0;padding:13px 0;border-block:1px solid var(--line)}
+dd{font:14px/1.55 var(--mono);margin:0}dt{font-size:10px}
+.links{gap:6px;justify-content:start}
+.links a:first-child{color:var(--ink);font-weight:650;background:var(--teal)}
+footer{border-top:1px solid var(--line);margin-top:24px;padding-top:13px}
+#missing{color:#ff9683}
+@media(max-width:1020px){#tiles{grid-template-columns:repeat(3,minmax(0,1fr))}#tiles.party{grid-template-columns:repeat(4,minmax(0,1fr))}.label{padding:8px;flex-direction:column}}
+@media(max-width:800px){header p{text-align:left}nav button{padding:7px;font-size:13px}.content{grid-template-columns:1fr}aside{display:grid;grid-template-columns:36% 1fr;position:relative;top:0;grid-row:1}#hero{height:100%;min-height:190px}.inspect{padding:12px 15px}.inspect h2{font-size:21px}dl{margin:10px 0;padding:8px 0;gap:6px}#tiles{grid-template-columns:repeat(4,minmax(0,1fr))}.label{padding:9px}.row{margin:12px 0}}
+@media(max-width:560px){main{padding:14px}header{padding-bottom:11px}header strong{font-size:14px}header p{font-size:13px}#desc{font-size:14px}.set button,#pins{padding:5px 8px}#tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#tiles.party{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.party .stage{height:84px}.party .label{padding:5px 2px;text-align:center;align-items:center}.party .label b{font-size:clamp(10px,2.65vw,13px)}.label small{font-size:10px}aside{display:block}#hero{height:168px;min-height:0}.links .button{font-size:12px}nav{gap:1px}.title{gap:7px}#note{font-size:13px}}
+</style>
+<body data-bg="dusk">
+<main>
+<header>
+  <div><div class="tag">Metal Max &nbsp;/&nbsp; Art study 01</div><h1>Field atlas</h1></div>
+  <p><strong>55</strong> designs &nbsp;·&nbsp; <strong>64</strong> frames &nbsp;·&nbsp; <strong>8</strong> sheets</p>
+</header>
+<nav id="sections" aria-label="Sprite groups"></nav>
+<div class="row">
+ <div><h2 id="groupTitle"></h2><p id="desc"></p></div>
+ <div class="controls">
+  <div id="background" class="set" role="group" aria-label="Background"><button data-mode="dusk" aria-pressed="true">Dusk</button><button data-mode="sand" aria-pressed="false">Sand</button><button data-mode="grid" aria-pressed="false">Grid</button></div>
+  <div id="scale" class="set" role="group" aria-label="Card size"><button data-mode="fit" aria-pressed="true">Fit</button><button data-mode="1" aria-pressed="false">1×</button></div>
+  <button id="pins" aria-pressed="false">Anchors</button>
+ </div>
+</div>
+<p id="missing" role="alert"></p>
+<div class="content">
+  <section id="tiles" aria-label="Select a frame"></section>
+  <aside aria-label="Frame details">
+    <div id="hero" class="stage"></div>
+    <div class="inspect" aria-live="polite">
+      <code id="uid"></code>
+      <div class="title"><h2 id="name"></h2><small id="view"></small></div>
+      <p id="note"></p>
+      <dl>
+        <div><dt>Origin · x, y</dt><dd id="origin"></dd></div>
+        <div><dt>Frame · w × h</dt><dd id="size"></dd></div>
+        <div><dt>Anchor · x, y</dt><dd id="anchor"></dd></div>
+        <div><dt>Height / lift · 1×</dt><dd id="scaleinfo"></dd></div>
+      </dl>
+      <div class="links">
+        <a class="button" id="sheet">Sheet PNG</a>
+        <a class="button" id="save">Frame PNG</a>
+        <a class="button" id="json" download="atlas.json">Atlas JSON</a>
+      </div>
+    </div>
+  </aside>
+</div>
+<footer>Static concepts &nbsp;·&nbsp; Fit enlarges each silhouette. At 1× the cards use proposed display heights. Anchors mark contact or suspension. The dashed line marks ground level. <a href="world.html">World survey ↗</a></footer>
+<noscript>Enable JavaScript to inspect the individual frames.</noscript>
+</main>
+<script id="atlas" type="application/json">{"title":"Field atlas","version":1,"units":{"frame":"Top left, source pixels. Width and height include padding. Right and bottom edges are exclusive.","anchor":"Pixels from the frame origin. Use the contact point or the projected center for a hovering subject.","displayHeight":"Proposed frame height in logical pixels at 1x. Scale both axes by displayHeight / frame.h.","lift":"Logical pixels above ground at 1x. Apply after scaling the anchor."},"groups":{"party":{"title":"Party","description":"One row per traveler. Compare the scarf, cap and ponytail from behind."},"cast":{"title":"Story cast","description":"People the party meets at home, on the road and at the falls."},"fleet":{"title":"Vehicles","description":"Eight FC slots in order. Compare the profile of each parked vehicle."},"locals":{"title":"Town NPCs","description":"One readable prop or gesture for each town service."},"fc":{"title":"MM1 bounties","description":"Eleven listings in the order of the FC guide. The pair shares one frame."},"returns":{"title":"Returns additions","description":"Five more listings from the SFC guide. The FC list stays separate."},"wildlife":{"title":"Monsters","description":"Eight ordinary encounters. Check the thin legs, stalks and wing edges."},"special":{"title":"Special encounters","description":"Four story encounters outside the bounty list. Contains late-game spoilers."}},"sheets":{"party":{"file":"textures/party.png","width":1448,"height":1086},"cast":{"file":"textures/cast.png","width":1536,"height":1024},"fleet":{"file":"textures/fleet.png","width":1774,"height":887},"locals":{"file":"textures/locals.png","width":1536,"height":1024},"wanted-a":{"file":"textures/wanted-a.png","width":1774,"height":887},"wanted-b":{"file":"textures/wanted-b.png","width":1774,"height":887},"wildlife":{"file":"textures/wildlife.png","width":1774,"height":887},"special":{"file":"textures/special.png","width":1254,"height":1254}},"frames":{"hunter-south":{"design":"hunter","name":"Hunter","group":"party","view":"south","sheet":"party","frame":{"x":130,"y":19,"w":179,"h":330},"anchor":{"x":87,"y":326},"displayHeight":44,"lift":0,"cue":"Brass goggles sit above the eyes. The scarf breaks the outline even from behind."},"hunter-west":{"design":"hunter","name":"Hunter","group":"party","view":"west","sheet":"party","frame":{"x":457,"y":19,"w":175,"h":329},"anchor":{"x":81,"y":325},"displayHeight":44,"lift":0,"cue":"Brass goggles sit above the eyes. The scarf breaks the outline even from behind."},"hunter-east":{"design":"hunter","name":"Hunter","group":"party","view":"east","sheet":"party","frame":{"x":798,"y":19,"w":172,"h":330},"anchor":{"x":96,"y":326},"displayHeight":44,"lift":0,"cue":"Brass goggles sit above the eyes. The scarf breaks the outline even from behind."},"hunter-north":{"design":"hunter","name":"Hunter","group":"party","view":"north","sheet":"party","frame":{"x":1142,"y":19,"w":168,"h":330},"anchor":{"x":86,"y":326},"displayHeight":44,"lift":0,"cue":"Brass goggles sit above the eyes. The scarf breaks the outline even from behind."},"mechanic-south":{"design":"mechanic","name":"Mechanic","group":"party","view":"south","sheet":"party","frame":{"x":126,"y":378,"w":179,"h":330},"anchor":{"x":87,"y":326},"displayHeight":43,"lift":0,"cue":"The cap points in the direction of travel. Crossed straps and the tool bag mark the rear view."},"mechanic-west":{"design":"mechanic","name":"Mechanic","group":"party","view":"west","sheet":"party","frame":{"x":447,"y":380,"w":180,"h":329},"anchor":{"x":95,"y":325},"displayHeight":43,"lift":0,"cue":"The cap points in the direction of travel. Crossed straps and the tool bag mark the rear view."},"mechanic-east":{"design":"mechanic","name":"Mechanic","group":"party","view":"east","sheet":"party","frame":{"x":806,"y":380,"w":173,"h":329},"anchor":{"x":80,"y":325},"displayHeight":43,"lift":0,"cue":"The cap points in the direction of travel. Crossed straps and the tool bag mark the rear view."},"mechanic-north":{"design":"mechanic","name":"Mechanic","group":"party","view":"north","sheet":"party","frame":{"x":1140,"y":377,"w":177,"h":332},"anchor":{"x":89,"y":328},"displayHeight":43,"lift":0,"cue":"The cap points in the direction of travel. Crossed straps and the tool bag mark the rear view."},"soldier-south":{"design":"soldier","name":"Soldier","group":"party","view":"south","sheet":"party","frame":{"x":129,"y":728,"w":172,"h":336},"anchor":{"x":88,"y":332},"displayHeight":46,"lift":0,"cue":"The high ponytail carries the profile. Keep the purple vest clear of the copper hair."},"soldier-west":{"design":"soldier","name":"Soldier","group":"party","view":"west","sheet":"party","frame":{"x":446,"y":728,"w":209,"h":337},"anchor":{"x":79,"y":333},"displayHeight":46,"lift":0,"cue":"The high ponytail carries the profile. Keep the purple vest clear of the copper hair."},"soldier-east":{"design":"soldier","name":"Soldier","group":"party","view":"east","sheet":"party","frame":{"x":773,"y":728,"w":210,"h":337},"anchor":{"x":131,"y":333},"displayHeight":46,"lift":0,"cue":"The high ponytail carries the profile. Keep the purple vest clear of the copper hair."},"soldier-north":{"design":"soldier","name":"Soldier","group":"party","view":"north","sheet":"party","frame":{"x":1141,"y":728,"w":175,"h":336},"anchor":{"x":84,"y":332},"displayHeight":46,"lift":0,"cue":"The high ponytail carries the profile. Keep the purple vest clear of the copper hair."},"red-wolf":{"design":"red-wolf","name":"Red Wolf","group":"cast","view":"front","sheet":"cast","frame":{"x":88,"y":45,"w":284,"h":444},"anchor":{"x":123,"y":440},"displayHeight":48,"lift":0,"cue":"Dark glasses and a long split cloak separate Wolf from the Hunter in a distant shot."},"nina":{"design":"nina","name":"Nina","group":"cast","view":"front","sheet":"cast","frame":{"x":459,"y":50,"w":223,"h":439},"anchor":{"x":119,"y":435},"displayHeight":43,"lift":0,"cue":"Keep the blue ribbon visible against the pale shawl and long braid."},"father":{"design":"father","name":"Father","group":"cast","view":"front","sheet":"cast","frame":{"x":813,"y":59,"w":292,"h":430},"anchor":{"x":145,"y":426},"displayHeight":46,"lift":0,"cue":"An oil-stained bib and planted elbows give the garage owner a broad stance."},"sister":{"design":"sister","name":"Sister","group":"cast","view":"front","sheet":"cast","frame":{"x":1233,"y":50,"w":210,"h":439},"anchor":{"x":109,"y":435},"displayHeight":42,"lift":0,"cue":"An orange kerchief and clasped hands keep her distinct from the innkeeper."},"dr-minch":{"design":"dr-minch","name":"Dr. Minch","group":"cast","view":"front","sheet":"cast","frame":{"x":77,"y":579,"w":259,"h":419},"anchor":{"x":128,"y":415},"displayHeight":41,"lift":0,"cue":"The round teal lenses should read as a pair even at the smallest size."},"tsumaku":{"design":"tsumaku","name":"Tsumaku","group":"cast","view":"front","sheet":"cast","frame":{"x":456,"y":543,"w":241,"h":457},"anchor":{"x":125,"y":453},"displayHeight":45,"lift":0,"cue":"The patched coat and sloping hat contrast with his daughter’s bright outfit."},"morina":{"design":"morina","name":"Morina","group":"cast","view":"front","sheet":"cast","frame":{"x":839,"y":675,"w":233,"h":324},"anchor":{"x":118,"y":320},"displayHeight":32,"lift":0,"cue":"Keep the pigtails and yellow sleeves visible at child height."},"nana":{"design":"nana","name":"Nana","group":"cast","view":"front","sheet":"cast","frame":{"x":1201,"y":523,"w":247,"h":477},"anchor":{"x":144,"y":473},"displayHeight":48,"lift":0,"cue":"The tall feather and gold trim keep the dancer legible in a crowd."},"mosquito":{"design":"mosquito","name":"Mosquito","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":45,"y":116,"w":370,"h":288},"anchor":{"x":185,"y":284},"displayHeight":44,"lift":0,"cue":"A compact olive shell carries one broad yellow stripe. Small and easy to pick out beside the party.","slot":1},"wild-buggy":{"design":"wild-buggy","name":"Wild Buggy","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":470,"y":138,"w":381,"h":269},"anchor":{"x":190,"y":265},"displayHeight":41,"lift":0,"cue":"Open seats and bright ochre bodywork put a gap in the roof line.","slot":2},"van":{"design":"van","name":"Van","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":913,"y":107,"w":385,"h":297},"anchor":{"x":192,"y":293},"displayHeight":52,"lift":0,"cue":"The white roof and red service stripe lead the eye to the lamp.","slot":3},"armored-car":{"design":"armored-car","name":"Armored Car","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":1346,"y":114,"w":406,"h":286},"anchor":{"x":203,"y":282},"displayHeight":50,"lift":0,"cue":"Three visible wheel hubs and a cool slate silhouette distinguish the fourth slot.","slot":4},"panther":{"design":"panther","name":"Panther","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":16,"y":569,"w":416,"h":228},"anchor":{"x":208,"y":224},"displayHeight":45,"lift":0,"cue":"A long low olive silhouette with cream patches. Check it against Mosquito at field scale.","slot":5},"tiger":{"design":"tiger","name":"Tiger","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":459,"y":516,"w":412,"h":291},"anchor":{"x":206,"y":287},"displayHeight":55,"lift":0,"cue":"The tall ochre body and side baggage should read as a single boxy mass.","slot":6},"r-wolf":{"design":"r-wolf","name":"R-Wolf","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":902,"y":559,"w":407,"h":243},"anchor":{"x":204,"y":239},"displayHeight":48,"lift":0,"cue":"A cream slash crosses the low red silhouette. Keep the vehicle ID distinct from Red Wolf.","slot":7},"k-tiger":{"design":"k-tiger","name":"K-Tiger","group":"fleet","view":"three-quarter left","sheet":"fleet","frame":{"x":1330,"y":510,"w":440,"h":304},"anchor":{"x":220,"y":300},"displayHeight":61,"lift":0,"cue":"A wide steel-blue silhouette closes the row. Preserve the cool color against the desert.","slot":8},"checkpoint-guard":{"design":"checkpoint-guard","name":"Checkpoint Guard","group":"locals","view":"front","sheet":"locals","frame":{"x":50,"y":37,"w":308,"h":448},"anchor":{"x":151,"y":444},"displayHeight":45,"lift":0,"cue":"A peaked cap and a red flag mark the entrance."},"produce-merchant":{"design":"produce-merchant","name":"Produce Merchant","group":"locals","view":"front","sheet":"locals","frame":{"x":455,"y":35,"w":267,"h":449},"anchor":{"x":121,"y":445},"displayHeight":43,"lift":0,"cue":"Fresh produce sits high enough to read above a counter."},"farmer":{"design":"farmer","name":"Farmer","group":"locals","view":"front","sheet":"locals","frame":{"x":798,"y":39,"w":317,"h":445},"anchor":{"x":158,"y":441},"displayHeight":44,"lift":0,"cue":"The brim of the straw hat should extend beyond both shoulders."},"records-clerk":{"design":"records-clerk","name":"Records Clerk","group":"locals","view":"front","sheet":"locals","frame":{"x":1224,"y":60,"w":204,"h":424},"anchor":{"x":100,"y":420},"displayHeight":40,"lift":0,"cue":"Two ledgers against a dark cardigan signal a desk service."},"ferryman":{"design":"ferryman","name":"Ferryman","group":"locals","view":"front","sheet":"locals","frame":{"x":59,"y":529,"w":299,"h":469},"anchor":{"x":156,"y":465},"displayHeight":47,"lift":0,"cue":"The striped shirt and oilskins stand out at the waterline."},"innkeeper":{"design":"innkeeper","name":"Innkeeper","group":"locals","view":"front","sheet":"locals","frame":{"x":450,"y":542,"w":247,"h":456},"anchor":{"x":122,"y":452},"displayHeight":43,"lift":0,"cue":"The bright stack of linen keeps the service readable in dim rooms."},"hunter-office-agent":{"design":"hunter-office-agent","name":"Hunter Office Agent","group":"locals","view":"front","sheet":"locals","frame":{"x":811,"y":533,"w":263,"h":465},"anchor":{"x":135,"y":461},"displayHeight":45,"lift":0,"cue":"The clipboard remains visible even when the lower body is hidden."},"garage-assistant":{"design":"garage-assistant","name":"Garage Assistant","group":"locals","view":"front","sheet":"locals","frame":{"x":1197,"y":544,"w":278,"h":454},"anchor":{"x":125,"y":450},"displayHeight":43,"lift":0,"cue":"Raised goggles leave the face clear. Yellow cloth separates the head from the workwear."},"salmonella-gang":{"design":"salmonella-gang","name":"Salmonella Gang","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":11,"y":24,"w":401,"h":396},"anchor":{"x":216,"y":392},"displayHeight":69,"lift":0,"cue":"The paired characters share one listing and a common baseline.","roster":"MM1"},"dos-piranias":{"design":"dos-piranias","name":"Dos Piranias","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":463,"y":30,"w":408,"h":388},"anchor":{"x":204,"y":384},"displayHeight":75,"lift":0,"cue":"The oversized jaws dominate the profile. Keep a clear edge against water.","roster":"MM1"},"mad-muscle":{"design":"mad-muscle","name":"Mad Muscle","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":939,"y":10,"w":314,"h":415},"anchor":{"x":147,"y":411},"displayHeight":83,"lift":0,"cue":"The shoulders give this fighter the widest human silhouette in the first row.","roster":"MM1"},"mammoth-tank":{"design":"mammoth-tank","name":"Mammoth Tank","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":1308,"y":34,"w":460,"h":386},"anchor":{"x":230,"y":382},"displayHeight":92,"lift":0,"cue":"Ivory tusks arc away from the dark lower body.","roster":"MM1"},"mr-kamikaze":{"design":"mr-kamikaze","name":"Mr. Kamikaze","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":11,"y":485,"w":432,"h":377},"anchor":{"x":352,"y":373},"displayHeight":61,"lift":0,"cue":"The round red body and extended shoes form a running pose. Only one shoe bears the weight.","roster":"MM1"},"mukaderon":{"design":"mukaderon","name":"Mukaderon","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":461,"y":450,"w":387,"h":424},"anchor":{"x":174,"y":420},"displayHeight":93,"lift":0,"cue":"The upright curve keeps the legs and antennae readable inside a short encounter panel.","roster":"MM1"},"gomez":{"design":"gomez","name":"Gomez","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":896,"y":458,"w":359,"h":418},"anchor":{"x":179,"y":414},"displayHeight":77,"lift":0,"cue":"Dark facial hair and a broad belt anchor the stance.","roster":"MM1"},"dust-franken":{"design":"dust-franken","name":"Dust Franken","group":"fc","view":"battle","sheet":"wanted-a","frame":{"x":1304,"y":459,"w":464,"h":409},"anchor":{"x":227,"y":405},"displayHeight":98,"lift":0,"cue":"Scrap plating and an amber eye distinguish the golem from living creatures.","roster":"MM1"},"salmonella-boss":{"design":"salmonella-boss","name":"Salmonella Boss","group":"fc","view":"battle","sheet":"wanted-b","frame":{"x":12,"y":25,"w":418,"h":394},"anchor":{"x":201,"y":390},"displayHeight":90,"lift":0,"cue":"One heavy outline and a gold medallion distinguish the boss from the paired act.","roster":"MM1"},"rommel-ghost":{"design":"rommel-ghost","name":"Rommel Ghost","group":"fc","view":"battle","sheet":"wanted-b","frame":{"x":447,"y":112,"w":429,"h":276},"anchor":{"x":214,"y":272},"displayHeight":73,"lift":0,"cue":"A bone-colored mask and torn cloth interrupt the rusted profile.","roster":"MM1"},"bad-valdes":{"design":"bad-valdes","name":"Bad Valdes","group":"fc","view":"battle","sheet":"wanted-b","frame":{"x":895,"y":21,"w":411,"h":396},"anchor":{"x":230,"y":392},"displayHeight":91,"lift":0,"cue":"A dark crown and a heavy crimson cape frame a narrow glowing visor.","roster":"MM1"},"dr-rafflesia":{"design":"dr-rafflesia","name":"Dr. Rafflesia","group":"returns","view":"battle","sheet":"wanted-b","frame":{"x":1338,"y":20,"w":425,"h":396},"anchor":{"x":217,"y":392},"displayHeight":86,"lift":0,"cue":"A laughing face in the center of spotted petals connects the doctor to the plant.","roster":"MMR addition"},"beetora":{"design":"beetora","name":"Beetora","group":"returns","view":"battle","sheet":"wanted-b","frame":{"x":20,"y":528,"w":415,"h":309},"anchor":{"x":208,"y":305},"displayHeight":68,"lift":0,"cue":"The shell and horn carry the insect silhouette above the rounded fenders.","roster":"MMR addition"},"brass-banshee":{"design":"brass-banshee","name":"Brass Banshee","group":"returns","view":"battle","sheet":"wanted-b","frame":{"x":459,"y":466,"w":400,"h":398},"anchor":{"x":178,"y":394},"displayHeight":86,"lift":0,"cue":"Brass bells break up the shell. Leave room around the curling tentacles.","roster":"MMR addition"},"zeppelin":{"design":"zeppelin","name":"Zeppelin","group":"returns","view":"battle","sheet":"wanted-b","frame":{"x":898,"y":476,"w":408,"h":370},"anchor":{"x":204,"y":366},"displayHeight":72,"lift":12,"cue":"Hooks hang below the blue airship. Align the body over its ground projection.","roster":"MMR addition"},"rodriguez":{"design":"rodriguez","name":"Rodriguez","group":"returns","view":"battle","sheet":"wanted-b","frame":{"x":1349,"y":455,"w":376,"h":416},"anchor":{"x":202,"y":412},"displayHeight":69,"lift":0,"cue":"The sombrero, guitar and red cloth make one diagonal gesture.","roster":"MMR addition"},"wandering-can":{"design":"wandering-can","name":"Wandering Can","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":95,"y":59,"w":248,"h":341},"anchor":{"x":120,"y":337},"displayHeight":35,"lift":0,"cue":"A squat discarded container set on tiny legs."},"cannon-hopper":{"design":"cannon-hopper","name":"Cannon Hopper","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":461,"y":99,"w":371,"h":262},"anchor":{"x":173,"y":258},"displayHeight":43,"lift":0,"cue":"A bent rear leg makes the insect easy to identify in profile."},"bio-snail":{"design":"bio-snail","name":"Bio Snail","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":931,"y":98,"w":348,"h":265},"anchor":{"x":174,"y":261},"displayHeight":39,"lift":0,"cue":"Twin eyestalks stand clear of the mechanical spiral shell."},"patrol-bee":{"design":"patrol-bee","name":"Patrol Bee","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":1390,"y":68,"w":328,"h":297},"anchor":{"x":164,"y":293},"displayHeight":34,"lift":10,"cue":"Pale wings contrast with a banded body. The hovering insect sits above its ground mark."},"hippo-gun":{"design":"hippo-gun","name":"Hippo Gun","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":34,"y":499,"w":373,"h":307},"anchor":{"x":186,"y":303},"displayHeight":51,"lift":0,"cue":"A broad pink muzzle under a small blue turret."},"octotank":{"design":"octotank","name":"Octotank","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":495,"y":488,"w":342,"h":324},"anchor":{"x":171,"y":320},"displayHeight":49,"lift":5,"cue":"The curled arms leave a small gap above the ground."},"gold-ant":{"design":"gold-ant","name":"Gold Ant","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":924,"y":531,"w":376,"h":267},"anchor":{"x":188,"y":263},"displayHeight":36,"lift":0,"cue":"The bright abdomen should stay separate from the fine dark legs."},"frogman":{"design":"frogman","name":"Frogman","group":"wildlife","view":"battle","sheet":"wildlife","frame":{"x":1385,"y":483,"w":327,"h":348},"anchor":{"x":154,"y":344},"displayHeight":47,"lift":0,"cue":"Goggles, webbed feet and a pale throat break up the green silhouette."},"bionic-pochi":{"design":"bionic-pochi","name":"Bionic Pochi","group":"special","view":"battle","sheet":"special","frame":{"x":64,"y":62,"w":508,"h":511},"anchor":{"x":257,"y":507},"displayHeight":64,"lift":0,"cue":"The first cave encounter needs a clear dog profile against a dark floor."},"wardrobe-beast":{"design":"wardrobe-beast","name":"Wardrobe Beast","group":"special","view":"battle","sheet":"special","frame":{"x":663,"y":102,"w":537,"h":469},"anchor":{"x":238,"y":465},"displayHeight":71,"lift":0,"cue":"The middle drawer doubles as a toothy mouth."},"mutant-alligator":{"design":"mutant-alligator","name":"Mutant Alligator","group":"special","view":"battle","sheet":"special","frame":{"x":14,"y":721,"w":586,"h":440},"anchor":{"x":293,"y":436},"displayHeight":79,"lift":0,"cue":"An open jaw and a tucked tail keep the full outline in view."},"noah":{"design":"noah","name":"Noah","group":"special","view":"battle","sheet":"special","frame":{"x":661,"y":655,"w":565,"h":520},"anchor":{"x":283,"y":516},"displayHeight":103,"lift":0,"cue":"The central red eye holds its position over a broad pedestal."}}}</script>
+<script id="png" type="application/json">{}</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const atlas = JSON.parse($("atlas").textContent);
+const embedded = JSON.parse($("png").textContent);
+const images = new Map();
+const entries = Object.entries(atlas.frames);
+let current, sizeMode = "fit";
+const source = key => embedded[key] || atlas.sheets[key].file;
+const field = (key, value) => { $(key).textContent = value; };
+$("json").href = URL.createObjectURL(new Blob([JSON.stringify(atlas, null, 2) + "\n"], {type:"application/json"}));
+function texture(key) {
+  if (!images.has(key)) {
+    const img = new Image();
+    img.src = source(key);
+    images.set(key, img.decode().then(() => img));
+  }
+  return images.get(key);
+}
+function layout(stage) {
+  const f = atlas.frames[stage.dataset.id], canvas = stage.firstElementChild;
+  if (!f || !canvas) return;
+  const {w,h} = f.frame, x = stage.clientWidth, y = stage.clientHeight;
+  const large = stage === $("hero");
+  const ratio = Math.min((x - 14) / w, (y - 16) / (h * (1 + f.lift / f.displayHeight)));
+  const factor = large || sizeMode === "fit" ? ratio : Math.min(f.displayHeight / h, ratio);
+  const width = Math.round(factor*w), height = Math.round(factor*h);
+  const left = Math.round((x - width)/2);
+  const lift = Math.round(f.lift * height / f.displayHeight);
+  const top = Math.round((y - height - lift)/2);
+  const ax = left + Math.round(f.anchor.x * width / w);
+  const ay = top + Math.round(f.anchor.y * height / h);
+  Object.assign(canvas.style, {left:left+"px", top:top+"px", width:width+"px", height:height+"px"});
+  stage.style.setProperty("--cx", ax+"px");
+  stage.style.setProperty("--cy", ay+"px");
+  stage.style.setProperty("--ground", (ay+lift)+"px");
+}
+function relayout() {
+  document.querySelectorAll(".stage").forEach(layout);
+}
+async function show(stage,id) {
+  const f = atlas.frames[id], {x,y,w,h} = f.frame;
+  const c = document.createElement("canvas");
+  c.width = w; c.height = h;
+  stage.dataset.id = id;
+  stage.replaceChildren(c);
+  try {
+    const img = await texture(f.sheet);
+    if (!stage.contains(c)) return;
+    c.getContext("2d").drawImage(img,x,y,w,h,0,0,w,h);
+    layout(stage);
+    if (stage === $("hero") && embedded[f.sheet]) {
+      $("save").href = c.toDataURL("image/png");
+      $("save").download = id+".png";
+      $("save").hidden = false;
+    }
+  } catch (err) {
+    field("missing","Could not read "+atlas.sheets[f.sheet].file+". Keep the textures folder beside the viewer.");
+  }
+}
+function select(id) {
+  const f = atlas.frames[id], r = f.frame;
+  $("save").hidden = true;
+  field("name", f.name);
+  field("view", f.slot ? "FC SLOT "+String(f.slot).padStart(2,"0") : (f.roster || f.view).toUpperCase());
+  field("uid", id);
+  field("note", f.cue);
+  field("origin", r.x+", "+r.y);
+  field("size", r.w+" × "+r.h);
+  field("anchor", f.anchor.x+", "+f.anchor.y);
+  field("scaleinfo", f.displayHeight+" / "+f.lift+" px");
+  $("sheet").href = source(f.sheet);
+  $("sheet").download = f.sheet+".png";
+  $("sheet").title = atlas.sheets[f.sheet].file;
+  $("hero").setAttribute("aria-label", f.name+" · "+f.view);
+  show($("hero"),id);
+  for (const btn of $("tiles").children) btn.setAttribute("aria-pressed",btn.dataset.id===id);
+}
+function openGroup(group, id) {
+  const list = entries.filter(([,f])=>f.group===group);
+  const g = atlas.groups[group];
+  current = group;
+  field("missing","");
+  field("groupTitle",g.title);
+  field("desc",g.description);
+  for (const btn of $("sections").children) btn.setAttribute("aria-pressed",btn.dataset.group===group);
+  $("tiles").className = group;
+  $("tiles").replaceChildren();
+  for (const [key, f] of list) {
+    const btn = document.createElement("button");
+    btn.className="tile"; btn.dataset.id=key;
+    const stage=document.createElement("span");
+    stage.className="stage";
+    const label=document.createElement("span");
+    label.className="label";
+    const title=document.createElement("b");
+    title.textContent=f.name;
+    const meta=document.createElement("small");
+    meta.textContent=f.group==="party" ? f.view : f.slot ? "No. "+f.slot : f.displayHeight+" px";
+    label.append(title,meta);
+    btn.append(stage,label);
+    btn.addEventListener("click",()=>select(key));
+    $("tiles").append(btn);
+    show(stage,key);
+  }
+  select(id || list[0][0]);
+}
+for (const [key,g] of Object.entries(atlas.groups)){
+  const button=document.createElement("button"),count=document.createElement("span");
+  button.dataset.group=key;
+  button.textContent=g.title;
+  count.className="count";
+  count.textContent=entries.filter(([,f])=>f.group===key).length;
+  button.append(count);
+  button.addEventListener("click",()=>{ if(current!==key) openGroup(key); });
+  $("sections").append(button);
+}
+for(const set of ["background","scale"]){
+  $(set).addEventListener("click",e=>{
+    const mode=e.target.dataset.mode;
+    if(!mode) return;
+    for (const button of $(set).children) button.setAttribute("aria-pressed",button.dataset.mode===mode);
+    if(set==="background") document.body.dataset.bg=mode;
+    else {sizeMode=mode; relayout();}
+  });
+}
+$("pins").addEventListener("click",()=>{
+  $("pins").setAttribute("aria-pressed",document.body.classList.toggle("pins"));
+});
+window.addEventListener("resize",relayout);
+const first = Object.hasOwn(atlas.frames,location.hash.slice(1)) ? location.hash.slice(1) : "hunter-south";
+openGroup(atlas.frames[first].group,first);
+</script>
+</body></html>

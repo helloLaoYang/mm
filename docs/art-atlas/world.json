@@ -1,0 +1,1276 @@
+{
+  "units": "Guide marker centers in approximate image pixels from the top left. Coordinates belong to the named diagram. Each point is a visible guide symbol, not a collision tile.",
+  "editions": {
+    "fc": {
+      "label": "MM1 · FC",
+      "width": 538,
+      "height": 525,
+      "source": "https://metalmaniax.com/index.php?MM1/攻略/攻略ガイド/世界地図"
+    },
+    "sfc": {
+      "label": "Returns · SFC",
+      "width": 528,
+      "height": 525,
+      "source": "https://metalmaniax.com/index.php?MMR/攻略/攻略ガイド/世界地図"
+    }
+  },
+  "places": [
+    {
+      "id": "riorado",
+      "name": "Riorado",
+      "fc": {
+        "group": "town",
+        "key": "A",
+        "points": [
+          [
+            194,
+            474
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "A",
+        "points": [
+          [
+            189,
+            483
+          ]
+        ]
+      },
+      "note": "Keep the starting town between the two caves. North Cave is a detour and South Cave leads to the first vehicle."
+    },
+    {
+      "id": "negi",
+      "name": "Negi",
+      "fc": {
+        "group": "town",
+        "key": "B",
+        "points": [
+          [
+            251,
+            422
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "B",
+        "points": [
+          [
+            249,
+            409
+          ]
+        ]
+      },
+      "note": "Leave the ground between the checkpoint and the village open. The field search belongs inside the village."
+    },
+    {
+      "id": "pobre",
+      "name": "Pobre Ople",
+      "fc": {
+        "group": "town",
+        "key": "C",
+        "points": [
+          [
+            308,
+            484
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "C",
+        "points": [
+          [
+            305,
+            488
+          ]
+        ]
+      },
+      "note": "Uriu’s house sits just southwest of the settlement. The factory is farther east on the coast."
+    },
+    {
+      "id": "audrey",
+      "name": "Audrey",
+      "fc": {
+        "group": "town",
+        "key": "D",
+        "points": [
+          [
+            431,
+            332
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "D",
+        "points": [
+          [
+            421,
+            342
+          ]
+        ]
+      },
+      "note": "Use the coastal approach to distinguish the town from the detour to Port Slum."
+    },
+    {
+      "id": "rocco",
+      "name": "Rocco",
+      "fc": {
+        "group": "town",
+        "key": "E",
+        "points": [
+          [
+            417,
+            213
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "E",
+        "points": [
+          [
+            408,
+            215
+          ]
+        ]
+      },
+      "note": "The hospital lies northwest of town. The SFC guide adds a camp west of town."
+    },
+    {
+      "id": "freeza",
+      "name": "Freeza",
+      "fc": {
+        "group": "town",
+        "key": "F",
+        "points": [
+          [
+            383,
+            86
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "F",
+        "points": [
+          [
+            369,
+            88
+          ]
+        ]
+      },
+      "note": "Keep the northeast turn toward Corona and the western camp visible as separate choices."
+    },
+    {
+      "id": "il-migra",
+      "name": "Il Migra",
+      "fc": {
+        "group": "town",
+        "key": "G",
+        "points": [
+          [
+            299,
+            32
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "G",
+        "points": [
+          [
+            293,
+            34
+          ]
+        ]
+      },
+      "note": "The northern strip leads west from the Corona region and then south toward Yuge."
+    },
+    {
+      "id": "yuge",
+      "name": "Yuge",
+      "fc": {
+        "group": "town",
+        "key": "H",
+        "points": [
+          [
+            257,
+            103
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "H",
+        "points": [
+          [
+            249,
+            105
+          ]
+        ]
+      },
+      "note": "The ferry and its opposite bank sit southeast and southwest of town respectively."
+    },
+    {
+      "id": "sol",
+      "name": "Sol",
+      "fc": {
+        "group": "town",
+        "key": "I",
+        "points": [
+          [
+            309,
+            182
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "I",
+        "points": [
+          [
+            303,
+            173
+          ]
+        ]
+      },
+      "note": "The sewers share Sol’s guide mark. The Returns legend also lists Devil’s Tower under Sol. Access is underground."
+    },
+    {
+      "id": "eden",
+      "name": "Eden",
+      "fc": {
+        "group": "town",
+        "key": "J",
+        "points": [
+          [
+            330,
+            278
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "J",
+        "points": [
+          [
+            320,
+            283
+          ]
+        ]
+      },
+      "note": "The southern railway and the western waterfall lead to different destinations. Keep both approaches legible."
+    },
+    {
+      "id": "santa-poco",
+      "name": "Santa Poco",
+      "fc": {
+        "group": "town",
+        "key": "K",
+        "points": [
+          [
+            138,
+            315
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "L",
+        "points": [
+          [
+            144,
+            312
+          ]
+        ]
+      },
+      "note": "The town sits on the eastern margin of the western desert, north of the falls."
+    },
+    {
+      "id": "canabel",
+      "name": "Canabel",
+      "fc": {
+        "group": "town",
+        "key": "L",
+        "points": [
+          [
+            72,
+            482
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "M",
+        "points": [
+          [
+            56,
+            484
+          ]
+        ]
+      },
+      "note": "Preserve the southwest corner as a destination in its own right."
+    },
+    {
+      "id": "hell-gate",
+      "name": "Hell Gate",
+      "fc": {
+        "group": "town",
+        "key": "M",
+        "points": [
+          [
+            160,
+            168
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "N",
+        "points": [
+          [
+            160,
+            165
+          ]
+        ]
+      },
+      "note": "FC marks this as a town. Returns marks it as a facility. The gate remains distinct from the western village."
+    },
+    {
+      "id": "west-village",
+      "name": "West village",
+      "fc": {
+        "group": "town",
+        "key": "N",
+        "points": [
+          [
+            68,
+            148
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "N",
+        "points": [
+          [
+            87,
+            150
+          ]
+        ]
+      },
+      "note": "The village lies west of Hell Gate. A separate camp to its south appears in the SFC list."
+    },
+    {
+      "id": "radio",
+      "name": "Radio Tower",
+      "fc": {
+        "group": "facility",
+        "key": "k",
+        "points": [
+          [
+            392,
+            342
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "town",
+        "key": "K",
+        "points": [
+          [
+            380,
+            349
+          ]
+        ]
+      },
+      "note": "The FC facility becomes an SFC town marker. The subway south of Eden serves this site."
+    },
+    {
+      "id": "south",
+      "name": "South Cave",
+      "fc": {
+        "group": "dungeon",
+        "key": "A",
+        "points": [
+          [
+            203,
+            497
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "1",
+        "points": [
+          [
+            201,
+            504
+          ]
+        ]
+      },
+      "note": "The entrance is just south and slightly east of Riorado. The first vehicle and the encounter with Red Wolf belong here."
+    },
+    {
+      "id": "north",
+      "name": "North Cave",
+      "fc": {
+        "group": "dungeon",
+        "key": "B",
+        "points": [
+          [
+            192,
+            454
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "2",
+        "points": [
+          [
+            185,
+            465
+          ]
+        ]
+      },
+      "note": "Leave room for the early northern detour. The North Checkpoint lies farther north."
+    },
+    {
+      "id": "coast",
+      "name": "Coastal Factory",
+      "fc": {
+        "group": "dungeon",
+        "key": "C",
+        "points": [
+          [
+            468,
+            483
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "3",
+        "points": [
+          [
+            455,
+            483
+          ]
+        ]
+      },
+      "note": "A long approach separates the factory from Pobre Ople. Keep the coast visible across the open ground."
+    },
+    {
+      "id": "port",
+      "name": "Port Slum",
+      "fc": {
+        "group": "dungeon",
+        "key": "D",
+        "points": [
+          [
+            486,
+            413
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "4",
+        "points": [
+          [
+            466,
+            416
+          ]
+        ]
+      },
+      "note": "The port is a coastal detour southeast of Audrey."
+    },
+    {
+      "id": "hospital",
+      "name": "Invincible Hospital",
+      "fc": {
+        "group": "facility",
+        "key": "g",
+        "points": [
+          [
+            365,
+            193
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "5",
+        "points": [
+          [
+            366,
+            187
+          ]
+        ]
+      },
+      "note": "The SFC legend moves this entry from facilities to dungeons."
+    },
+    {
+      "id": "tide",
+      "name": "Tidal Cave",
+      "fc": {
+        "group": "dungeon",
+        "key": "E",
+        "points": [
+          [
+            422,
+            183
+          ],
+          [
+            491,
+            192
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "6",
+        "points": [
+          [
+            421,
+            185
+          ],
+          [
+            483,
+            187
+          ]
+        ]
+      },
+      "note": "Two shore markers belong to one cave. The surface between them is water."
+    },
+    {
+      "id": "east-west",
+      "name": "East–west subway",
+      "sfc": {
+        "group": "dungeon",
+        "key": "7",
+        "points": [
+          [
+            358,
+            143
+          ],
+          [
+            306,
+            191
+          ],
+          [
+            178,
+            181
+          ]
+        ]
+      },
+      "note": "The three surface entries lie southwest of Freeza, south of Sol and east of Hell Gate. A buried train interrupts vehicle travel on the eastern section."
+    },
+    {
+      "id": "beach",
+      "name": "Beach Cave",
+      "fc": {
+        "group": "dungeon",
+        "key": "F",
+        "points": [
+          [
+            504,
+            62
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "8",
+        "points": [
+          [
+            497,
+            65
+          ]
+        ]
+      }
+    },
+    {
+      "id": "corona",
+      "name": "Corona Building",
+      "fc": {
+        "group": "dungeon",
+        "key": "G",
+        "points": [
+          [
+            432,
+            27
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "9",
+        "points": [
+          [
+            393,
+            32
+          ]
+        ]
+      },
+      "note": "Its change of state opens a crossing. This overview leaves the event state unset."
+    },
+    {
+      "id": "subway",
+      "name": "Eden subway",
+      "fc": {
+        "group": "dungeon",
+        "key": "H",
+        "points": [
+          [
+            358,
+            316
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "10",
+        "points": [
+          [
+            360,
+            321
+          ]
+        ]
+      },
+      "note": "The entrance south of Eden serves the Radio Tower. Returns calls this the north–south line."
+    },
+    {
+      "id": "dump",
+      "name": "Waste Site",
+      "fc": {
+        "group": "dungeon",
+        "key": "I",
+        "points": [
+          [
+            208,
+            244
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "11",
+        "points": [
+          [
+            199,
+            254
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ghost",
+      "name": "Ghost Base",
+      "fc": {
+        "group": "dungeon",
+        "key": "J",
+        "points": [
+          [
+            38,
+            415
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "12",
+        "points": [
+          [
+            43,
+            423
+          ]
+        ]
+      }
+    },
+    {
+      "id": "burnt",
+      "name": "Burned Factory",
+      "fc": {
+        "group": "dungeon",
+        "key": "K",
+        "points": [
+          [
+            157,
+            481
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "13",
+        "points": [
+          [
+            133,
+            474
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dog-hole",
+      "name": "Dog Hole",
+      "fc": {
+        "group": "dungeon",
+        "key": "L",
+        "points": [
+          [
+            30,
+            34
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "14",
+        "points": [
+          [
+            40,
+            28
+          ]
+        ]
+      }
+    },
+    {
+      "id": "center",
+      "name": "Earth Rescue Center",
+      "fc": {
+        "group": "dungeon",
+        "key": "M",
+        "points": [
+          [
+            169,
+            60
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "dungeon",
+        "key": "15",
+        "points": [
+          [
+            170,
+            59
+          ]
+        ]
+      },
+      "note": "The final complex lies east of Dog Hole and north of Hell Gate."
+    },
+    {
+      "id": "camp-negi",
+      "name": "South of Negi",
+      "fc": {
+        "group": "camp",
+        "key": "a",
+        "points": [
+          [
+            238,
+            496
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "camp",
+        "key": "1",
+        "points": [
+          [
+            224,
+            489
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-spring",
+      "name": "Isaac Spring",
+      "fc": {
+        "group": "camp",
+        "key": "b",
+        "points": [
+          [
+            433,
+            389
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "camp",
+        "key": "2",
+        "points": [
+          [
+            422,
+            385
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-rocco",
+      "name": "West of Rocco",
+      "sfc": {
+        "group": "camp",
+        "key": "3",
+        "points": [
+          [
+            348,
+            221
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-freeza",
+      "name": "West of Freeza",
+      "fc": {
+        "group": "camp",
+        "key": "c",
+        "points": [
+          [
+            317,
+            118
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "camp",
+        "key": "4",
+        "points": [
+          [
+            309,
+            114
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-sol",
+      "name": "North of Sol",
+      "sfc": {
+        "group": "camp",
+        "key": "5",
+        "points": [
+          [
+            285,
+            124
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-ferry",
+      "name": "Southwest of ferry",
+      "fc": {
+        "group": "camp",
+        "key": "d",
+        "points": [
+          [
+            215,
+            201
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "camp",
+        "key": "6",
+        "points": [
+          [
+            210,
+            188
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-falls",
+      "name": "East of the falls",
+      "fc": {
+        "group": "camp",
+        "key": "e",
+        "points": [
+          [
+            147,
+            366
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "camp",
+        "key": "7",
+        "points": [
+          [
+            141,
+            372
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-canabel",
+      "name": "North Canabel oasis",
+      "fc": {
+        "group": "camp",
+        "key": "f",
+        "points": [
+          [
+            66,
+            331
+          ]
+        ]
+      },
+      "note": "Only the FC legend lists the oasis as a trader camp."
+    },
+    {
+      "id": "camp-west",
+      "name": "South of west village",
+      "sfc": {
+        "group": "camp",
+        "key": "8",
+        "points": [
+          [
+            59,
+            341
+          ]
+        ]
+      }
+    },
+    {
+      "id": "camp-riorado",
+      "name": "North of Riorado",
+      "sfc": {
+        "group": "camp",
+        "key": "9",
+        "points": [
+          [
+            199,
+            453
+          ]
+        ]
+      },
+      "note": "The SFC guide puts a camp near North Cave. Keep the FC opening free of this stop."
+    },
+    {
+      "id": "checkpoint",
+      "name": "North Checkpoint",
+      "fc": {
+        "group": "facility",
+        "key": "a",
+        "points": [
+          [
+            181,
+            422
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "A",
+        "points": [
+          [
+            186,
+            415
+          ]
+        ]
+      },
+      "note": "The checkpoint is northwest of Riorado, almost level with Negi. The FC vehicle check and the Returns card terminal belong in separate event designs."
+    },
+    {
+      "id": "shore-stop",
+      "name": "Seaside Supply",
+      "fc": {
+        "group": "facility",
+        "key": "b",
+        "points": [
+          [
+            267,
+            499
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "B",
+        "points": [
+          [
+            252,
+            498
+          ]
+        ]
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest Hideaway",
+      "fc": {
+        "group": "facility",
+        "key": "c",
+        "points": [
+          [
+            281,
+            475
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "C",
+        "points": [
+          [
+            269,
+            475
+          ]
+        ]
+      }
+    },
+    {
+      "id": "uriu",
+      "name": "Uriu’s House",
+      "fc": {
+        "group": "facility",
+        "key": "d",
+        "points": [
+          [
+            302,
+            500
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "D",
+        "points": [
+          [
+            294,
+            503
+          ]
+        ]
+      },
+      "note": "Keep it close to Pobre Ople while leaving both entrances independently selectable."
+    },
+    {
+      "id": "life",
+      "name": "Life Sciences Lab",
+      "fc": {
+        "group": "facility",
+        "key": "e",
+        "points": [
+          [
+            404,
+            413
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "E",
+        "points": [
+          [
+            389,
+            419
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mystery",
+      "name": "Underground Hollow",
+      "sfc": {
+        "group": "facility",
+        "key": "F",
+        "points": [
+          [
+            272,
+            347
+          ]
+        ]
+      }
+    },
+    {
+      "id": "couple",
+      "name": "Old Couple’s House",
+      "fc": {
+        "group": "facility",
+        "key": "f",
+        "points": [
+          [
+            330,
+            333
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "G",
+        "points": [
+          [
+            333,
+            337
+          ]
+        ]
+      }
+    },
+    {
+      "id": "supply",
+      "name": "Supply Station",
+      "fc": {
+        "group": "facility",
+        "key": "h",
+        "points": [
+          [
+            402,
+            164
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "H",
+        "points": [
+          [
+            397,
+            161
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cavern",
+      "name": "Cave and Supply Hut",
+      "fc": {
+        "group": "facility",
+        "key": "i",
+        "points": [
+          [
+            445,
+            52
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "I",
+        "points": [
+          [
+            433,
+            55
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ferry",
+      "name": "Vehicle Ferry",
+      "fc": {
+        "group": "facility",
+        "key": "j",
+        "points": [
+          [
+            272,
+            114
+          ],
+          [
+            236,
+            144
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "J",
+        "points": [
+          [
+            265,
+            116
+          ],
+          [
+            219,
+            150
+          ]
+        ]
+      },
+      "note": "The two docks are one crossing. Keep the water gap visible and give each shore a useful approach."
+    },
+    {
+      "id": "falls",
+      "name": "Waterfall Hideout",
+      "fc": {
+        "group": "facility",
+        "key": "l",
+        "points": [
+          [
+            124,
+            380
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "K",
+        "points": [
+          [
+            125,
+            403
+          ]
+        ]
+      },
+      "note": "The westward detour reaches the falls. A separate camp lies to the east."
+    },
+    {
+      "id": "oasis",
+      "name": "Deserted Oasis",
+      "fc": {
+        "group": "facility",
+        "key": "m",
+        "points": [
+          [
+            99,
+            247
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "L",
+        "points": [
+          [
+            88,
+            245
+          ]
+        ]
+      }
+    },
+    {
+      "id": "lab",
+      "name": "Yamikumo Lab",
+      "fc": {
+        "group": "facility",
+        "key": "n",
+        "points": [
+          [
+            47,
+            399
+          ]
+        ]
+      },
+      "sfc": {
+        "group": "facility",
+        "key": "M",
+        "points": [
+          [
+            46,
+            405
+          ]
+        ]
+      }
+    }
+  ]
+}

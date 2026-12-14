@@ -4,6 +4,18 @@ A comparison of the 1991 Famicom original (MM1) and its 1995 Super Famicom remak
 
 **Story spoilers follow.** All 30 topics start open. No proposed change has been approved.
 
+The [community story notes](community-stories.md) trace eight debates across player comments, guides, fan fiction and a mod. Start with the Soldier's late arrival and what Nina can learn from the red vehicle.
+
+## Review game content
+
+The [game content review](docs/game-content/README.md) compares routes, art direction, character menus and turn-based combat. Each chapter separates documented behavior from proposals and links to the supporting manual figures or route guides.
+
+The [field atlas](docs/art-atlas/README.md) pairs [64 static sprite frames](docs/art-atlas/index.html) with a [world survey](docs/art-atlas/world.html). Compare the three party members in four directions, inspect the FC vehicle lineup or switch between the two map legends. Open the HTML files locally for interactive review.
+
+## Read the story
+
+[Coming Back Empty?](books/README.md) is an unofficial English retelling in eleven chapters, with five shorter variations and a separate ending. The [continuity notes](books/continuity.md) distinguish the two games, community readings and new fiction.
+
 ## Review a change
 
 Open [index.html](index.html) from a local checkout. Keep the four companion files beside it. The page uses plain HTML, CSS and JavaScript with no build step or network dependency. Following a source link opens an external Japanese page.
