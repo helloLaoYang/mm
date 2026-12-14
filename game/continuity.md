@@ -9,3 +9,7 @@ The Hunter collects three and a half days of pay, takes the potato card, hears a
 ## 02 · The Cost of a Ride
 
 Two rings pay for a single lens. The sack goes home by cart. The school share of the bounty is reserved to keep supplies from blocking the story. Kit returns the key before joining. A scripted road accident separates Kit, the Hunter and both vehicles. Visiting the estate retrieves the patient. The clinic scene condenses treatment and two towing trips. The Pobre Ople, Negi and Rado landmarks share a compressed regional field.
+
+## 03 · Best of Three
+
+The rental goes back before the buggy joins the convoy. Jo posts the wages before traveling with the crew. Wolf leaves owing a rematch. The dealer hides a poster, and the buyer leaves with the bell. The crew does not acquire the third vehicle here. The mail driver will reappear on Monday.

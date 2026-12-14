@@ -53,7 +53,13 @@ export function restore(raw,book) {
       s.x>=0 && s.y>=0 && s.x<columns && s.y<rows &&
       Array.isArray(s.hp) && s.hp.length>=1 && s.hp.length<=3 && s.hp.every(Number.isFinite) &&
       s.flags && Array.isArray(s.cleared) && Array.isArray(s.journal) &&
-      (!s.car || names[s.car] && (s.riding || s.park)))return s
+      (!s.car || names[s.car] && (s.riding || s.park))){
+      if(s.finished && book[s.chapter+1]){
+        s.finished=false
+        s.boundary=true
+      }
+      return s
+    }
   }catch{ /* A truncated local save must not prevent startup. */ }
   return null
 }
