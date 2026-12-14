@@ -29,3 +29,7 @@ Kit drives the red vehicle but the Hunter owns it. The two attempts at the clini
 ## 07 · The Projectionist
 
 The red vehicle arrives below the rim before the encounter. Jo opens the way out. Nina arranges seats and receives an unopened envelope. The narrator never obtains its contents. Both reading lengths keep the same outcome and priority for the news. The alternate reunion in the book stays outside the main route.
+
+## 08 · A Room with Hot Water
+
+The hotel is upstairs on 19F and the diary downstairs on 18F. Two stairways connect the floor bands on foot. Jo escorts survivors and returns with glass before the company mark sends the crew downriver. The visitor’s claim remains unverified. Neither the diary nor the window supplies Noah’s confession.
