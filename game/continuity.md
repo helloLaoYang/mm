@@ -25,3 +25,7 @@ The opening beach picture returns in the train. Jo promises Nell a letter. Heari
 ## 06 · The Long Haul
 
 Kit drives the red vehicle but the Hunter owns it. The two attempts at the clinic fail on this route. Finding the sealed envelope removes the earlier clue. The report excludes the unsupported claim that the decoy spoke. Jo keeps her promise to Nell. Only the posted notice brings the witness and the map.
+
+## 07 · The Projectionist
+
+The red vehicle arrives below the rim before the encounter. Jo opens the way out. Nina arranges seats and receives an unopened envelope. The narrator never obtains its contents. Both reading lengths keep the same outcome and priority for the news. The alternate reunion in the book stays outside the main route.
